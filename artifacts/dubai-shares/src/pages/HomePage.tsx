@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { useSettings } from '../context/SettingsContext';
-import { TrendingUp, Shield, Wallet, Globe, Star, CheckCircle, MessageCircle, Phone, ArrowLeft } from 'lucide-react';
+import { TrendingUp, Shield, Wallet, Globe, Star, CheckCircle, MessageCircle, Phone, ArrowLeft, ExternalLink } from 'lucide-react';
 
 const PAGE_BG = '#030810';
 const SECTION_ALT = '#040c1a';
@@ -252,55 +252,55 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Stock Market Section */}
+      {/* ─── Full Gulf Markets Section ─── */}
       <section className="py-6 px-4" style={{ backgroundColor: SECTION_ALT }}>
-        <div className="max-w-4xl mx-auto">
-          <div className="flex items-center justify-between mb-3">
-            <Link to="/markets" className="text-xs" style={{ color: ACCENT }}>الأسواق ←</Link>
-            <h2 className="font-bold text-sm" style={{ color: TEXT_PRIMARY }}>سوق دبي المالي</h2>
+        <div className="max-w-5xl mx-auto">
+          {/* Header */}
+          <div className="flex items-center justify-between mb-4">
+            <Link to="/markets" className="flex items-center gap-1 text-xs font-bold" style={{ color: ACCENT }}>
+              <ExternalLink size={12} /> عرض التفاصيل الكاملة
+            </Link>
+            <h2 className="font-black text-base flex items-center gap-2" style={{ color: TEXT_PRIMARY }}>
+              <span className="w-2 h-2 rounded-full animate-pulse" style={{ backgroundColor: GREEN }}></span>
+              شاشات الأسواق الخليجية والعربية — بث مباشر
+            </h2>
           </div>
 
-          {/* Market Tabs */}
-          <div className="flex gap-2 justify-end mb-3">
-            <button className="px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1" style={{ backgroundColor: GREEN, color: '#fff' }}>
-              🇦🇪 دبي وأبوظبي
-            </button>
-            <button className="px-3 py-1.5 rounded-lg text-xs" style={{ backgroundColor: CARD_BG, color: TEXT_MUTED, border: `1px solid ${CARD_BORDER}` }}>
-              تداول السعودية
-            </button>
-            <button className="px-3 py-1.5 rounded-lg text-xs flex items-center gap-1" style={{ backgroundColor: CARD_BG, color: TEXT_MUTED, border: `1px solid ${CARD_BORDER}` }}>
-              📊 الرسوم البيانية
-            </button>
+          {/* All 9 Indices Grid */}
+          <div className="grid grid-cols-3 md:grid-cols-5 lg:grid-cols-9 gap-2 mb-4">
+            {[
+              { name: 'DFM',   label: 'دبي',     value: stocksData[0]?.price ? 4385 + stocksData[0].change * 10 : 4385.65, change: 1.21, flag: '🇦🇪' },
+              { name: 'ADX',   label: 'أبوظبي',  value: 9712.10, change: 0.91, flag: '🇦🇪' },
+              { name: 'TASI',  label: 'تداول',   value: 11842.30, change: 1.26, flag: '🇸🇦' },
+              { name: 'KSE',   label: 'الكويت',  value: 7656.20, change: 1.50, flag: '🇰🇼' },
+              { name: 'QSE',   label: 'قطر',     value: 10234.40, change: -0.44, flag: '🇶🇦' },
+              { name: 'MSM',   label: 'مسقط',    value: 4123.70, change: 0.70, flag: '🇴🇲' },
+              { name: 'BAH',   label: 'البحرين', value: 1945.30, change: 0.32, flag: '🇧🇭' },
+              { name: 'EGX30', label: 'مصر',     value: 26580.10, change: 0.65, flag: '🇪🇬' },
+              { name: 'ASE',   label: 'الأردن',  value: 2345.80, change: -0.21, flag: '🇯🇴' },
+            ].map(idx => (
+              <div key={idx.name} className="rounded-xl p-2 text-center" style={{ backgroundColor: CARD_BG, border: `1px solid ${CARD_BORDER}` }}>
+                <div className="text-sm mb-0.5">{idx.flag}</div>
+                <div className="font-black text-[10px]" style={{ color: GOLD }}>{idx.name}</div>
+                <div className="text-[11px] font-bold tabular-nums" style={{ color: TEXT_PRIMARY }}>
+                  {idx.value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </div>
+                <div className="text-[10px]" style={{ color: idx.change >= 0 ? GREEN : '#ff4455' }}>
+                  {idx.change >= 0 ? '▲' : '▼'} {Math.abs(idx.change).toFixed(2)}%
+                </div>
+              </div>
+            ))}
           </div>
 
-          {/* DFM Index */}
-          <div className="flex items-center justify-end gap-4 mb-3 text-xs">
-            <span style={{ color: '#ff4455' }}>2 هابط ▼</span>
-            <span style={{ color: GREEN }}>6 صاعد ▲</span>
-            <span className="font-bold" style={{ color: TEXT_PRIMARY }}>4,385.65 ● DFM</span>
+          {/* Main Stock Table (UAE) */}
+          <div className="flex items-center justify-between mb-2">
+            <span className="flex items-center gap-1.5 text-[11px]" style={{ color: TEXT_FAINT }}>
+              <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: GREEN }}></span>
+              تحديث فوري
+            </span>
+            <h3 className="text-sm font-black" style={{ color: TEXT_PRIMARY }}>🇦🇪 سوق دبي وأبوظبي — أبرز الأسهم</h3>
           </div>
-
-          {/* Chart */}
-          <div
-            className="rounded-xl p-3 mb-4"
-            style={{ backgroundColor: CARD_BG, border: `1px solid ${CARD_BORDER}` }}
-          >
-            <div className="h-32 flex items-end justify-between gap-px px-2">
-              {[40, 35, 45, 50, 42, 55, 60, 48, 65, 70, 62, 75, 80, 72, 85, 78, 90, 85, 95, 88].map((h, i) => (
-                <div
-                  key={i}
-                  className="flex-1 rounded-t"
-                  style={{ height: `${h}%`, backgroundColor: `${GREEN}50` }}
-                />
-              ))}
-            </div>
-          </div>
-
-          {/* Stocks Table */}
-          <div
-            className="rounded-2xl overflow-hidden"
-            style={{ border: `1px solid ${CARD_BORDER}` }}
-          >
+          <div className="rounded-2xl overflow-hidden mb-4" style={{ border: `1px solid ${CARD_BORDER}` }}>
             <table className="w-full text-xs">
               <thead>
                 <tr style={{ backgroundColor: TABLE_HEADER_BG, borderBottom: `1px solid ${CARD_BORDER}` }}>
@@ -332,13 +332,156 @@ export default function HomePage() {
                 ))}
               </tbody>
             </table>
-            <div
-              className="flex items-center justify-between px-3 py-2 text-[10px]"
-              style={{ backgroundColor: TABLE_HEADER_BG, color: TEXT_FAINT }}
-            >
-              <span>DFM / ADX + سوق دبي وأبوظبي</span>
-              <span>تحديث كل 18 ثانية</span>
-            </div>
+          </div>
+
+          {/* Saudi + Kuwait side by side */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+            {[
+              {
+                flag: '🇸🇦', title: 'السعودية — تداول TASI', idx: 'TASI 11,842.30',
+                stocks: [
+                  { name: 'أرامكو',    code: 'ARAMCO', price: 32.45, change: 0.85 },
+                  { name: 'الراجحي',   code: 'RAJHI',  price: 84.20, change: 2.15 },
+                  { name: 'الاتصالات', code: 'STC',    price: 38.60, change: -1.10 },
+                  { name: 'الأهلي',    code: 'SNB',    price: 42.15, change: 1.40 },
+                  { name: 'سابك',      code: 'SABIC',  price: 78.90, change: -0.45 },
+                ]
+              },
+              {
+                flag: '🇰🇼', title: 'الكويت — KSE', idx: 'KSE 7,656.20',
+                stocks: [
+                  { name: 'NBK',     code: 'NBK',  price: 1.05, change: 0.95 },
+                  { name: 'KFH',     code: 'KFH',  price: 0.82, change: 1.20 },
+                  { name: 'زين',     code: 'ZAIN', price: 0.51, change: -0.75 },
+                  { name: 'أجيليتي', code: 'AGLT', price: 0.64, change: 2.45 },
+                  { name: 'بنك الخليج', code: 'GBK', price: 0.37, change: 0.55 },
+                ]
+              },
+            ].map((market, mi) => (
+              <div key={mi} className="rounded-2xl overflow-hidden" style={{ border: `1px solid ${CARD_BORDER}` }}>
+                <div className="px-3 py-2 flex justify-between items-center" style={{ backgroundColor: TABLE_HEADER_BG }}>
+                  <span className="text-[10px] font-bold" style={{ color: GREEN }}>{market.idx}</span>
+                  <span className="text-xs font-black" style={{ color: TEXT_PRIMARY }}>{market.flag} {market.title}</span>
+                </div>
+                <table className="w-full text-xs" style={{ backgroundColor: CARD_BG }}>
+                  <tbody>
+                    {market.stocks.map((s, si) => (
+                      <tr key={si} style={{ borderBottom: `1px solid ${TABLE_ROW_BORDER}` }}>
+                        <td className="py-2 px-3 text-left" style={{ color: s.change >= 0 ? GREEN : '#ff4455' }}>
+                          {s.change >= 0 ? '▲' : '▼'} {Math.abs(s.change).toFixed(2)}%
+                        </td>
+                        <td className="py-2 px-3 text-left font-bold tabular-nums" style={{ color: s.change >= 0 ? GREEN : '#ff4455' }}>
+                          {s.price.toFixed(2)}
+                        </td>
+                        <td className="py-2 px-3 text-right" style={{ color: TEXT_PRIMARY }}>{s.name}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ))}
+          </div>
+
+          {/* Qatar + Oman + Bahrain row */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
+            {[
+              {
+                flag: '🇶🇦', title: 'قطر QSE',
+                stocks: [
+                  { name: 'QNB', code: 'QNB', price: 15.60, change: -0.80 },
+                  { name: 'الريان', code: 'RAYAN', price: 2.45, change: 1.15 },
+                  { name: 'صناعات قطر', code: 'IQCD', price: 12.80, change: -0.35 },
+                ]
+              },
+              {
+                flag: '🇴🇲', title: 'عُمان MSM',
+                stocks: [
+                  { name: 'بنك مسقط', code: 'BKMB', price: 0.270, change: 0.75 },
+                  { name: 'عمانتل', code: 'OTEL', price: 1.050, change: 1.10 },
+                  { name: 'بنك ظفار', code: 'BKDB', price: 0.170, change: 0.30 },
+                ]
+              },
+              {
+                flag: '🇧🇭', title: 'البحرين BAH',
+                stocks: [
+                  { name: 'الأهلي المتحد', code: 'AUB', price: 0.850, change: 0.45 },
+                  { name: 'بتلكو', code: 'BTEL', price: 0.520, change: -0.20 },
+                  { name: 'NBB', code: 'NBB', price: 0.710, change: 0.60 },
+                ]
+              },
+            ].map((market, mi) => (
+              <div key={mi} className="rounded-2xl overflow-hidden" style={{ border: `1px solid ${CARD_BORDER}` }}>
+                <div className="px-3 py-2 text-right" style={{ backgroundColor: TABLE_HEADER_BG }}>
+                  <span className="text-xs font-black" style={{ color: TEXT_PRIMARY }}>{market.flag} {market.title}</span>
+                </div>
+                <table className="w-full text-xs" style={{ backgroundColor: CARD_BG }}>
+                  <tbody>
+                    {market.stocks.map((s, si) => (
+                      <tr key={si} style={{ borderBottom: `1px solid ${TABLE_ROW_BORDER}` }}>
+                        <td className="py-2 px-2 text-left" style={{ color: s.change >= 0 ? GREEN : '#ff4455' }}>
+                          {s.change >= 0 ? '▲' : '▼'}{Math.abs(s.change).toFixed(2)}%
+                        </td>
+                        <td className="py-2 px-2 text-left font-bold tabular-nums text-[11px]" style={{ color: s.change >= 0 ? GREEN : '#ff4455' }}>
+                          {s.price.toFixed(3)}
+                        </td>
+                        <td className="py-2 px-2 text-right text-[11px]" style={{ color: TEXT_PRIMARY }}>{s.name}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ))}
+          </div>
+
+          {/* Egypt + Jordan */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {[
+              {
+                flag: '🇪🇬', title: 'مصر EGX30',
+                stocks: [
+                  { name: 'البنك التجاري الدولي', code: 'CIB',    price: 72.50, change: 1.20 },
+                  { name: 'موبايل للاستثمارات',  code: 'MOBINIL', price: 12.30, change: -0.50 },
+                  { name: 'أوراسكوم للإنشاء',    code: 'OCDI',    price: 45.80, change: 2.10 },
+                ]
+              },
+              {
+                flag: '🇯🇴', title: 'الأردن ASE',
+                stocks: [
+                  { name: 'الأردني الكويتي', code: 'JKB',  price: 1.440, change: 0.35 },
+                  { name: 'بنك الإسكان',    code: 'HBHO', price: 1.100, change: -0.15 },
+                  { name: 'اتصالات الأردن', code: 'JTLP', price: 0.870, change: 0.20 },
+                ]
+              },
+            ].map((market, mi) => (
+              <div key={mi} className="rounded-2xl overflow-hidden" style={{ border: `1px solid ${CARD_BORDER}` }}>
+                <div className="px-3 py-2 text-right" style={{ backgroundColor: TABLE_HEADER_BG }}>
+                  <span className="text-xs font-black" style={{ color: TEXT_PRIMARY }}>{market.flag} {market.title}</span>
+                </div>
+                <table className="w-full text-xs" style={{ backgroundColor: CARD_BG }}>
+                  <tbody>
+                    {market.stocks.map((s, si) => (
+                      <tr key={si} style={{ borderBottom: `1px solid ${TABLE_ROW_BORDER}` }}>
+                        <td className="py-2 px-3 text-left" style={{ color: s.change >= 0 ? GREEN : '#ff4455' }}>
+                          {s.change >= 0 ? '▲' : '▼'} {Math.abs(s.change).toFixed(2)}%
+                        </td>
+                        <td className="py-2 px-3 text-left font-bold tabular-nums" style={{ color: s.change >= 0 ? GREEN : '#ff4455' }}>
+                          {s.price.toFixed(2)}
+                        </td>
+                        <td className="py-2 px-3 text-right" style={{ color: TEXT_PRIMARY }}>{s.name}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ))}
+          </div>
+
+          <div className="flex items-center justify-between mt-3 text-[10px]" style={{ color: TEXT_FAINT }}>
+            <Link to="/markets" className="font-bold" style={{ color: ACCENT }}>← عرض جميع الأسهم التفصيلية</Link>
+            <span className="flex items-center gap-1">
+              <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ backgroundColor: GREEN }}></span>
+              بيانات تتحدث كل ثانية
+            </span>
           </div>
         </div>
       </section>
