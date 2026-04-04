@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <rect width="200" height="200" rx="36" fill="#006B3F"/>
+  <text x="100" y="118" text-anchor="middle" font-family="Arial Black, sans-serif" font-weight="900" font-size="68" fill="#FECC02" letter-spacing="-2">FAB</text>
+  <rect x="38" y="128" width="124" height="5" rx="2.5" fill="#FECC02" opacity="0.7"/>
+</svg>

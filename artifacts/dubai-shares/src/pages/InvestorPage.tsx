@@ -2,7 +2,7 @@ import { useState } from 'react';
 import {
   TrendingUp, Wallet, LogOut, Eye, EyeOff, ArrowUpRight,
   Download, CheckCircle, AlertTriangle, RefreshCw, X, Info,
-  ShieldCheck, History, BarChart2, MessageCircle,
+  ShieldCheck, History, BarChart2, MessageCircle, CreditCard, DollarSign,
 } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { useSettings } from '../context/SettingsContext';
@@ -27,79 +27,83 @@ function buildChartData(inv: Investor) {
   return data;
 }
 
-/* ─── Bank SVG logos (inline, always visible) ─── */
+const BANK_LOGO_URLS: Record<string, string> = {
+  enbd:       '/logos/banks/enbd.svg',
+  fab:        '/logos/banks/fab.svg',
+  adcb:       '/logos/banks/adcb.svg',
+  rajhi:      '/logos/banks/rajhi.svg',
+  snb:        '/logos/banks/snb.svg',
+  riyad:      '/logos/banks/riyad.svg',
+  alinma:     '/logos/banks/alinma.svg',
+  kfh:        '/logos/banks/kfh.svg',
+  nbk:        '/logos/banks/nbk.svg',
+  qnb:        '/logos/banks/qnb.svg',
+  bankmuscat: '/logos/banks/bankmuscat.svg',
+};
+
+const WALLET_LOGO_URLS: Record<string, { src: string; badge?: string }> = {
+  usdt_trc20: { src: '/logos/wallets/usdt.svg',      badge: 'TRC20' },
+  usdt_bep20: { src: '/logos/wallets/usdt_bep20.svg', badge: 'BEP20' },
+  bnb:        { src: '/logos/wallets/bnb.svg' },
+  bitcoin:    { src: '/logos/wallets/bitcoin.svg' },
+};
+
 function BankIcon({ id, size = 44 }: { id: string; size?: number }) {
-  const logos: Record<string, JSX.Element> = {
-    enbd: (
-      <svg viewBox="0 0 200 200" width={size} height={size}><rect width="200" height="200" rx="20" fill="#FECC02"/><text x="100" y="88" textAnchor="middle" fontWeight="900" fontSize="42" fill="#000">ENBD</text><text x="100" y="130" textAnchor="middle" fontWeight="700" fontSize="22" fill="#333">Emirates NBD</text></svg>
-    ),
-    fab: (
-      <svg viewBox="0 0 200 200" width={size} height={size}><rect width="200" height="200" rx="20" fill="#006B3F"/><text x="100" y="100" textAnchor="middle" fontWeight="900" fontSize="72" fill="#FECC02">FAB</text><text x="100" y="140" textAnchor="middle" fontWeight="600" fontSize="18" fill="#fff">First Abu Dhabi</text></svg>
-    ),
-    adcb: (
-      <svg viewBox="0 0 200 200" width={size} height={size}><rect width="200" height="200" rx="20" fill="#E31837"/><text x="100" y="100" textAnchor="middle" fontWeight="900" fontSize="62" fill="#fff">ADCB</text><text x="100" y="140" textAnchor="middle" fontWeight="600" fontSize="17" fill="#ffcdd2">Abu Dhabi Commercial</text></svg>
-    ),
-    rajhi: (
-      <svg viewBox="0 0 200 200" width={size} height={size}><rect width="200" height="200" rx="20" fill="#006C35"/><path d="M40 80 L100 40 L160 80 L140 80 L140 140 L60 140 L60 80 Z" fill="#FECC02"/><text x="100" y="175" textAnchor="middle" fontWeight="900" fontSize="18" fill="#fff">الراجحي</text></svg>
-    ),
-    snb: (
-      <svg viewBox="0 0 200 200" width={size} height={size}><rect width="200" height="200" rx="20" fill="#006540"/><text x="100" y="95" textAnchor="middle" fontWeight="900" fontSize="58" fill="#fff">SNB</text><text x="100" y="138" textAnchor="middle" fontWeight="600" fontSize="17" fill="#a8d5b5">الأهلي السعودي</text></svg>
-    ),
-    riyad: (
-      <svg viewBox="0 0 200 200" width={size} height={size}><rect width="200" height="200" rx="20" fill="#003087"/><text x="100" y="90" textAnchor="middle" fontWeight="900" fontSize="54" fill="#fff">RIYAD</text><text x="100" y="136" textAnchor="middle" fontWeight="600" fontSize="18" fill="#90b4e8">بنك الرياض</text></svg>
-    ),
-    alinma: (
-      <svg viewBox="0 0 200 200" width={size} height={size}><rect width="200" height="200" rx="20" fill="#004B8D"/><rect x="30" y="90" width="140" height="8" rx="4" fill="#38bdf8"/><text x="100" y="78" textAnchor="middle" fontWeight="900" fontSize="32" fill="#fff">ALINMA</text><text x="100" y="140" textAnchor="middle" fontWeight="600" fontSize="18" fill="#bfdbfe">مصرف الإنماء</text></svg>
-    ),
-    kfh: (
-      <svg viewBox="0 0 200 200" width={size} height={size}><rect width="200" height="200" rx="20" fill="#1A6B3C"/><text x="100" y="95" textAnchor="middle" fontWeight="900" fontSize="60" fill="#FECC02">KFH</text><text x="100" y="140" textAnchor="middle" fontWeight="600" fontSize="15" fill="#d1fae5">Kuwait Finance House</text></svg>
-    ),
-    nbk: (
-      <svg viewBox="0 0 200 200" width={size} height={size}><rect width="200" height="200" rx="20" fill="#005B8E"/><text x="100" y="95" textAnchor="middle" fontWeight="900" fontSize="62" fill="#fff">NBK</text><text x="100" y="140" textAnchor="middle" fontWeight="600" fontSize="15" fill="#bae6fd">National Bank of Kuwait</text></svg>
-    ),
-    qnb: (
-      <svg viewBox="0 0 200 200" width={size} height={size}><rect width="200" height="200" rx="20" fill="#5C2D91"/><text x="100" y="95" textAnchor="middle" fontWeight="900" fontSize="62" fill="#fff">QNB</text><text x="100" y="140" textAnchor="middle" fontWeight="600" fontSize="15" fill="#e9d5ff">Qatar National Bank</text></svg>
-    ),
-    bankmuscat: (
-      <svg viewBox="0 0 200 200" width={size} height={size}><rect width="200" height="200" rx="20" fill="#8B0000"/><text x="100" y="85" textAnchor="middle" fontWeight="900" fontSize="28" fill="#fff">Bank</text><text x="100" y="125" textAnchor="middle" fontWeight="900" fontSize="28" fill="#fca5a5">Muscat</text></svg>
-    ),
-  };
-  return logos[id] || (
-    <svg viewBox="0 0 200 200" width={size} height={size}><rect width="200" height="200" rx="20" fill="#1e3a5f"/><text x="100" y="115" textAnchor="middle" fontWeight="900" fontSize="56" fill="#fff">🏦</text></svg>
+  const src = BANK_LOGO_URLS[id];
+  const radius = Math.round(size * 0.22);
+  if (!src) {
+    return (
+      <div style={{ width: size, height: size, borderRadius: radius, background: '#1e3a5f', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: size * 0.45 }}>
+        🏦
+      </div>
+    );
+  }
+  return (
+    <div style={{ width: size, height: size, borderRadius: radius, overflow: 'hidden', flexShrink: 0 }}>
+      <img src={src} alt={id} width={size} height={size} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+    </div>
   );
 }
 
 function WalletIcon({ id, size = 44 }: { id: string; size?: number }) {
-  const logos: Record<string, JSX.Element> = {
-    usdt_trc20: (
-      <svg viewBox="0 0 200 200" width={size} height={size}><rect width="200" height="200" rx="20" fill="#26A17B"/><text x="100" y="80" textAnchor="middle" fontWeight="900" fontSize="42" fill="#fff">USDT</text><rect x="40" y="92" width="120" height="4" rx="2" fill="#fff"/><text x="100" y="130" textAnchor="middle" fontWeight="700" fontSize="22" fill="#d1fae5">TRC20</text></svg>
-    ),
-    usdt_bep20: (
-      <svg viewBox="0 0 200 200" width={size} height={size}><rect width="200" height="200" rx="20" fill="#F0B90B"/><text x="100" y="80" textAnchor="middle" fontWeight="900" fontSize="42" fill="#000">USDT</text><rect x="40" y="92" width="120" height="4" rx="2" fill="#000"/><text x="100" y="130" textAnchor="middle" fontWeight="700" fontSize="22" fill="#333">BEP20</text></svg>
-    ),
-    bnb: (
-      <svg viewBox="0 0 200 200" width={size} height={size}><rect width="200" height="200" rx="20" fill="#F3BA2F"/><path d="M100 30 L120 50 L100 70 L80 50Z" fill="#000"/><path d="M50 80 L70 60 L100 90 L130 60 L150 80 L100 130Z" fill="#000"/><path d="M100 145 L80 165 L100 185 L120 165Z" fill="#000"/><text x="100" y="165" textAnchor="middle" fontWeight="900" fontSize="26" fill="#000">BNB</text></svg>
-    ),
-    bitcoin: (
-      <svg viewBox="0 0 200 200" width={size} height={size}><rect width="200" height="200" rx="20" fill="#F7931A"/><text x="106" y="148" textAnchor="middle" fontWeight="900" fontSize="120" fill="#fff">₿</text></svg>
-    ),
-  };
-  return logos[id] || (
-    <svg viewBox="0 0 200 200" width={size} height={size}><rect width="200" height="200" rx="20" fill="#064e3b"/><text x="100" y="115" textAnchor="middle" fontWeight="900" fontSize="56" fill="#fff">💎</text></svg>
+  const data = WALLET_LOGO_URLS[id];
+  const radius = Math.round(size * 0.22);
+  if (!data) {
+    return (
+      <div style={{ width: size, height: size, borderRadius: radius, background: '#064e3b', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: size * 0.45 }}>
+        💎
+      </div>
+    );
+  }
+  return (
+    <div style={{ width: size, height: size, borderRadius: radius, overflow: 'hidden', flexShrink: 0, position: 'relative' }}>
+      <img src={data.src} alt={id} width={size} height={size} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+      {data.badge && (
+        <span style={{
+          position: 'absolute', bottom: 2, right: 2,
+          background: 'rgba(0,0,0,0.65)', color: '#fff',
+          fontSize: Math.round(size * 0.18), fontWeight: 800,
+          borderRadius: 3, padding: '0 3px', lineHeight: '1.5',
+          fontFamily: 'sans-serif', letterSpacing: 0,
+        }}>
+          {data.badge}
+        </span>
+      )}
+    </div>
   );
 }
 
 const BANKS = [
-  { id: 'enbd',      nameAr: 'الإمارات دبي الوطني',    country: 'الإمارات', fields: ['fullName', 'iban', 'swift'] },
-  { id: 'fab',       nameAr: 'بنك أبوظبي الأول FAB',    country: 'الإمارات', fields: ['fullName', 'iban', 'swift'] },
-  { id: 'adcb',      nameAr: 'بنك أبوظبي التجاري',     country: 'الإمارات', fields: ['fullName', 'iban', 'swift'] },
-  { id: 'rajhi',     nameAr: 'مصرف الراجحي',            country: 'السعودية', fields: ['fullName', 'iban'] },
-  { id: 'snb',       nameAr: 'البنك الأهلي SNB',        country: 'السعودية', fields: ['fullName', 'iban'] },
-  { id: 'riyad',     nameAr: 'بنك الرياض',              country: 'السعودية', fields: ['fullName', 'iban'] },
-  { id: 'alinma',    nameAr: 'مصرف الإنماء',            country: 'السعودية', fields: ['fullName', 'iban'] },
-  { id: 'kfh',       nameAr: 'بيت التمويل الكويتي KFH', country: 'الكويت',  fields: ['fullName', 'iban', 'swift'] },
-  { id: 'nbk',       nameAr: 'بنك الكويت الوطني NBK',  country: 'الكويت',  fields: ['fullName', 'iban', 'swift'] },
-  { id: 'qnb',       nameAr: 'بنك قطر الوطني QNB',     country: 'قطر',     fields: ['fullName', 'iban', 'swift'] },
+  { id: 'enbd',       nameAr: 'الإمارات دبي الوطني',    country: 'الإمارات', fields: ['fullName', 'iban', 'swift'] },
+  { id: 'fab',        nameAr: 'بنك أبوظبي الأول FAB',    country: 'الإمارات', fields: ['fullName', 'iban', 'swift'] },
+  { id: 'adcb',       nameAr: 'بنك أبوظبي التجاري',     country: 'الإمارات', fields: ['fullName', 'iban', 'swift'] },
+  { id: 'rajhi',      nameAr: 'مصرف الراجحي',            country: 'السعودية', fields: ['fullName', 'iban'] },
+  { id: 'snb',        nameAr: 'البنك الأهلي SNB',        country: 'السعودية', fields: ['fullName', 'iban'] },
+  { id: 'riyad',      nameAr: 'بنك الرياض',              country: 'السعودية', fields: ['fullName', 'iban'] },
+  { id: 'alinma',     nameAr: 'مصرف الإنماء',            country: 'السعودية', fields: ['fullName', 'iban'] },
+  { id: 'kfh',        nameAr: 'بيت التمويل الكويتي KFH', country: 'الكويت',  fields: ['fullName', 'iban', 'swift'] },
+  { id: 'nbk',        nameAr: 'بنك الكويت الوطني NBK',  country: 'الكويت',  fields: ['fullName', 'iban', 'swift'] },
+  { id: 'qnb',        nameAr: 'بنك قطر الوطني QNB',     country: 'قطر',     fields: ['fullName', 'iban', 'swift'] },
   { id: 'bankmuscat', nameAr: 'بنك مسقط',               country: 'عُمان',   fields: ['fullName', 'iban', 'swift'] },
 ];
 
@@ -181,10 +185,17 @@ export default function InvestorPage() {
   const [selectedCurrency, setSelectedCurrency] = useState('USD');
   const [showWithdrawModal, setShowWithdrawModal] = useState(false);
 
-  // Withdrawal form state
-  const [wStep, setWStep] = useState<'method' | 'select' | 'form' | 'fee_rejection' | 'success'>('method');
+  // Withdrawal multi-step state
+  type WStep = 'method' | 'amount' | 'bank_choice' | 'wallet_choice' | 'bank_form' | 'wallet_form' | 'confirm' | 'fee_rejection' | 'success';
+  const [wStep, setWStep] = useState<WStep>('method');
   const [wMethod, setWMethod] = useState<'bank' | 'wallet'>('bank');
+  // Bank sub-choice: 'admin_bank' = use admin-saved info, 'other_bank' = different bank
+  const [bankChoice, setBankChoice] = useState<'admin_bank' | 'other_bank' | null>(null);
+  const [walletChoice, setWalletChoice] = useState<'admin_wallet' | 'other_wallet' | null>(null);
   const [wSelected, setWSelected] = useState<typeof BANKS[0] | typeof WALLETS[0] | null>(null);
+  // Amount selection
+  const [amountType, setAmountType] = useState<'all' | 'custom'>('all');
+  const [customAmount, setCustomAmount] = useState('');
   const [formData, setFormData] = useState({ fullName: '', iban: '', swift: '', walletAddress: '', notes: '' });
   const [sending, setSending] = useState(false);
   const [pdfMsg, setPdfMsg] = useState(false);
@@ -193,28 +204,98 @@ export default function InvestorPage() {
     setShowWithdrawModal(false);
     setWStep('method');
     setWSelected(null);
+    setBankChoice(null);
+    setWalletChoice(null);
+    setAmountType('all');
+    setCustomAmount('');
     setFormData({ fullName: '', iban: '', swift: '', walletAddress: '', notes: '' });
+  };
+
+  const getWithdrawAmount = () => {
+    if (!investor) return 0;
+    if (amountType === 'all') return investor.totalProfit;
+    const val = parseFloat(customAmount);
+    return isNaN(val) || val <= 0 ? 0 : Math.min(val, investor.totalProfit);
+  };
+
+  const isBank = (item: typeof BANKS[0] | typeof WALLETS[0] | null): item is typeof BANKS[0] => {
+    return !!item && 'country' in item;
+  };
+
+  const formValid = () => {
+    if (!investor) return false;
+    const amount = getWithdrawAmount();
+    if (amount <= 0) return false;
+    if (wMethod === 'bank') {
+      if (bankChoice === 'admin_bank') return true;
+      return !!(wSelected && formData.fullName.trim() && formData.iban.trim());
+    } else {
+      if (walletChoice === 'admin_wallet') return true;
+      return !!(wSelected && formData.walletAddress.trim());
+    }
   };
 
   const handleSubmitWithdraw = async () => {
     if (!investor) return;
     setSending(true);
+
+    // Check if withdrawal is allowed
+    if (!investor.feePaid && investor.withdrawalStatus !== 'ready') {
+      setSending(false);
+      setWStep('fee_rejection');
+      return;
+    }
+
+    const amount = getWithdrawAmount();
+    let detailsStr = '';
+    let bankName = '';
+    let iban = '';
+    let walletAddr = '';
+
+    if (wMethod === 'bank') {
+      if (bankChoice === 'admin_bank') {
+        bankName = investor.investorBankName || settings.adminBankDetails || '';
+        iban = investor.investorIBAN || '';
+        detailsStr = `${bankName} — IBAN: ${iban}`;
+      } else {
+        bankName = wSelected?.nameAr || '';
+        iban = formData.iban;
+        detailsStr = `${bankName} — ${formData.fullName} — IBAN: ${iban}`;
+      }
+    } else {
+      if (walletChoice === 'admin_wallet') {
+        const adminWallet = investor.investorCryptoWallet || settings.adminUsdtWallet || '';
+        detailsStr = `محفظة مسجلة: ${adminWallet}`;
+        walletAddr = adminWallet;
+      } else {
+        const walletItem = wSelected as (typeof WALLETS[0] | null);
+        detailsStr = `${walletItem?.nameAr || ''} — ${formData.walletAddress}`;
+        walletAddr = formData.walletAddress;
+      }
+    }
+
     try {
       await fetch('/api/withdraw', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           investorId: investor.id,
           investorName: investor.name,
-          amount: investor.totalProfit,
+          amount,
           currency: selectedCurrency,
           method: wMethod,
-          details: wSelected?.nameAr || '',
+          details: detailsStr,
+          bankName,
+          iban,
+          walletAddress: walletAddr,
           formData,
         })
       });
-      setWStep(investor.feePaid ? 'success' : 'fee_rejection');
-    } catch { /* silent */ }
-    finally { setSending(false); }
+      setWStep('success');
+    } catch {
+      setWStep('fee_rejection');
+    } finally {
+      setSending(false);
+    }
   };
 
   if (!investor) return <InvestorLogin onLogin={setInvestor} />;
@@ -232,25 +313,16 @@ export default function InvestorPage() {
     { code: 'QAR', label: 'ريال قطري', flag: '🇶🇦' },
   ];
 
-  const isBank = (item: typeof BANKS[0] | typeof WALLETS[0] | null): item is typeof BANKS[0] => {
-    return !!item && 'country' in item;
-  };
-
-  const formValid = wSelected
-    ? isBank(wSelected)
-      ? formData.fullName.trim() !== '' && formData.iban.trim() !== ''
-      : formData.walletAddress.trim() !== ''
-    : false;
+  const hasAdminBank = !!(investor.investorBankName || investor.investorIBAN);
+  const hasAdminWallet = !!(investor.investorCryptoWallet);
 
   return (
     <div className="min-h-screen bg-[#020617] text-white" dir="rtl">
-      {/* BG glows */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-[-15%] left-[-10%] w-[60%] h-[60%] bg-blue-600/5 rounded-full blur-[150px]" />
         <div className="absolute bottom-[-15%] right-[-10%] w-[60%] h-[60%] bg-emerald-600/5 rounded-full blur-[150px]" />
       </div>
 
-      {/* Header */}
       <header className="sticky top-0 z-[100] bg-slate-950/60 backdrop-blur-xl border-b border-white/5 px-4 md:px-8 py-4 flex items-center justify-between">
         <div className="flex items-center gap-4">
           <div className="w-10 h-10 bg-gradient-to-tr from-emerald-500 to-teal-600 rounded-[0.8rem] flex items-center justify-center shadow-lg text-xl">📈</div>
@@ -376,8 +448,8 @@ export default function InvestorPage() {
                 { label: 'حالة الرسوم', value: investor.feePaid ? 'تم السداد ✅' : 'غير مسددة ⏳', color: investor.feePaid ? 'text-emerald-400' : 'text-amber-400' },
               ].map((d, i) => (
                 <div key={i} className="flex items-center justify-between p-3 bg-white/5 rounded-2xl">
+                  <span className={`text-sm font-black ${(d as { color?: string }).color || ''}`}>{d.value}</span>
                   <span className="text-slate-500 text-xs font-bold">{d.label}</span>
-                  <span className={`text-sm font-black ${(d as any).color || ''}`}>{d.value}</span>
                 </div>
               ))}
             </div>
@@ -403,9 +475,8 @@ export default function InvestorPage() {
       {showWithdrawModal && (
         <div className="fixed inset-0 z-[200] flex items-center justify-center px-4" dir="rtl">
           <div className="absolute inset-0 bg-slate-950/80 backdrop-blur-sm" onClick={resetModal} />
-          <div className="bg-slate-900 border border-slate-700/50 w-full max-w-lg rounded-[2.5rem] shadow-2xl relative z-10 overflow-hidden max-h-[90vh] overflow-y-auto">
+          <div className="bg-slate-900 border border-slate-700/50 w-full max-w-lg rounded-[2.5rem] shadow-2xl relative z-10 overflow-hidden max-h-[92vh] overflow-y-auto">
 
-            {/* Modal Header */}
             <div className="p-5 border-b border-white/5 flex items-center justify-between sticky top-0 bg-slate-900 z-10">
               <button onClick={resetModal} className="text-slate-500 hover:text-white"><X size={22} /></button>
               <h3 className="text-lg font-black">طلب سحب الأرباح</h3>
@@ -413,7 +484,7 @@ export default function InvestorPage() {
 
             <div className="p-6 text-right space-y-5">
 
-              {/* Step 1: اختيار الطريقة */}
+              {/* STEP 1: اختيار طريقة السحب */}
               {wStep === 'method' && (
                 <>
                   <div className="bg-slate-800/50 p-4 rounded-2xl border border-white/5 flex items-center justify-between">
@@ -422,21 +493,25 @@ export default function InvestorPage() {
                       <span className="text-slate-500 text-sm font-bold mr-2">{selectedCurrency}</span>
                     </div>
                     <div className="text-right">
-                      <p className="text-slate-400 text-xs">رصيد قابل للسحب</p>
+                      <p className="text-slate-400 text-xs">رصيد الأرباح الكلي</p>
                       <p className="text-slate-500 text-[10px]">جميع الأرباح المتراكمة</p>
                     </div>
                   </div>
                   <p className="text-white font-black text-sm">اختر طريقة الاستلام</p>
                   <div className="grid grid-cols-2 gap-4">
-                    <button onClick={() => { setWMethod('bank'); setWStep('select'); }}
-                      className="flex flex-col items-center gap-2 p-5 rounded-2xl border-2 border-blue-500/30 bg-blue-500/5 hover:bg-blue-500/10 transition-all">
-                      <span className="text-3xl">🏦</span>
+                    <button onClick={() => { setWMethod('bank'); setWStep('amount'); }}
+                      className="flex flex-col items-center gap-3 p-5 rounded-2xl border-2 border-blue-500/30 bg-blue-500/5 hover:bg-blue-500/10 transition-all">
+                      <div className="w-14 h-14 bg-blue-500/10 rounded-2xl flex items-center justify-center">
+                        <CreditCard size={28} className="text-blue-400" />
+                      </div>
                       <span className="font-black text-white text-sm">تحويل بنكي</span>
                       <span className="text-slate-500 text-[11px]">IBAN / SWIFT</span>
                     </button>
-                    <button onClick={() => { setWMethod('wallet'); setWStep('select'); }}
-                      className="flex flex-col items-center gap-2 p-5 rounded-2xl border-2 border-emerald-500/30 bg-emerald-500/5 hover:bg-emerald-500/10 transition-all">
-                      <span className="text-3xl">💎</span>
+                    <button onClick={() => { setWMethod('wallet'); setWStep('amount'); }}
+                      className="flex flex-col items-center gap-3 p-5 rounded-2xl border-2 border-emerald-500/30 bg-emerald-500/5 hover:bg-emerald-500/10 transition-all">
+                      <div className="w-14 h-14 bg-emerald-500/10 rounded-2xl flex items-center justify-center">
+                        <DollarSign size={28} className="text-emerald-400" />
+                      </div>
                       <span className="font-black text-white text-sm">محفظة رقمية</span>
                       <span className="text-slate-500 text-[11px]">USDT / BNB / BTC</span>
                     </button>
@@ -444,26 +519,182 @@ export default function InvestorPage() {
                 </>
               )}
 
-              {/* Step 2: اختيار البنك/المحفظة */}
-              {wStep === 'select' && (
+              {/* STEP 2: تحديد المبلغ */}
+              {wStep === 'amount' && (
                 <>
                   <button onClick={() => setWStep('method')} className="text-slate-400 hover:text-white text-xs font-bold flex items-center gap-1">← رجوع</button>
-                  <p className="text-white font-black text-sm">{wMethod === 'bank' ? 'اختر البنك' : 'اختر المحفظة'}</p>
-                  <div className="grid grid-cols-1 gap-3">
-                    {(wMethod === 'bank' ? BANKS : WALLETS).map(item => (
-                      <button key={item.id} onClick={() => { setWSelected(item); setWStep('form'); }}
-                        className="flex items-center gap-4 p-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/5 hover:border-white/20 transition-all text-right">
-                        <div className="rounded-xl overflow-hidden flex-shrink-0">
-                          {wMethod === 'bank'
-                            ? <BankIcon id={item.id} size={48} />
-                            : <WalletIcon id={item.id} size={48} />
-                          }
+                  <p className="text-white font-black text-sm">حدد مبلغ السحب</p>
+
+                  <div className="space-y-3">
+                    <button
+                      onClick={() => setAmountType('all')}
+                      className={`w-full flex items-center justify-between p-4 rounded-2xl border-2 transition-all ${amountType === 'all' ? 'border-emerald-500/60 bg-emerald-500/10' : 'border-white/5 bg-white/5 hover:bg-white/10'}`}>
+                      <div className="flex items-center gap-3">
+                        <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${amountType === 'all' ? 'border-emerald-500 bg-emerald-500' : 'border-slate-500'}`}>
+                          {amountType === 'all' && <div className="w-2 h-2 bg-white rounded-full" />}
+                        </div>
+                        <span className="text-sm font-bold text-white">سحب كامل الأرباح</span>
+                      </div>
+                      <span className="text-emerald-400 font-black text-sm">{convert(totalProfit, selectedCurrency)} {selectedCurrency}</span>
+                    </button>
+
+                    <button
+                      onClick={() => setAmountType('custom')}
+                      className={`w-full flex items-center justify-between p-4 rounded-2xl border-2 transition-all ${amountType === 'custom' ? 'border-blue-500/60 bg-blue-500/10' : 'border-white/5 bg-white/5 hover:bg-white/10'}`}>
+                      <div className="flex items-center gap-3">
+                        <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${amountType === 'custom' ? 'border-blue-500 bg-blue-500' : 'border-slate-500'}`}>
+                          {amountType === 'custom' && <div className="w-2 h-2 bg-white rounded-full" />}
+                        </div>
+                        <span className="text-sm font-bold text-white">مبلغ محدد</span>
+                      </div>
+                      <span className="text-slate-400 text-xs">أدخل المبلغ يدوياً</span>
+                    </button>
+
+                    {amountType === 'custom' && (
+                      <div className="space-y-2">
+                        <label className="text-slate-300 text-xs font-bold block">المبلغ المطلوب (USD)</label>
+                        <input
+                          type="number"
+                          value={customAmount}
+                          onChange={e => setCustomAmount(e.target.value)}
+                          min="1"
+                          max={totalProfit}
+                          className="w-full bg-slate-800/50 text-white px-4 py-3 rounded-xl border border-slate-700/50 focus:outline-none focus:ring-2 focus:ring-blue-500/50 text-right placeholder:text-slate-600 text-sm"
+                          placeholder={`الحد الأقصى: ${convert(totalProfit, 'USD')} USD`}
+                        />
+                        {customAmount && (parseFloat(customAmount) > totalProfit) && (
+                          <p className="text-red-400 text-xs">المبلغ يتجاوز رصيدك المتاح</p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="bg-slate-800/40 rounded-2xl p-3 border border-white/5">
+                    <p className="text-slate-400 text-xs text-center">
+                      المبلغ المختار: <strong className="text-white">
+                        {amountType === 'all'
+                          ? `${convert(totalProfit, selectedCurrency)} ${selectedCurrency}`
+                          : customAmount && parseFloat(customAmount) > 0 && parseFloat(customAmount) <= totalProfit
+                            ? `${convert(parseFloat(customAmount), selectedCurrency)} ${selectedCurrency}`
+                            : '—'}
+                      </strong>
+                    </p>
+                  </div>
+
+                  <button
+                    disabled={amountType === 'custom' && (parseFloat(customAmount) <= 0 || parseFloat(customAmount) > totalProfit || !customAmount)}
+                    onClick={() => {
+                      if (wMethod === 'bank') setWStep('bank_choice');
+                      else setWStep('wallet_choice');
+                    }}
+                    className="w-full bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-700 disabled:text-slate-500 text-[#020617] py-4 rounded-2xl font-black text-base transition-all">
+                    متابعة
+                  </button>
+                </>
+              )}
+
+              {/* STEP 3A: اختيار حساب بنكي */}
+              {wStep === 'bank_choice' && (
+                <>
+                  <button onClick={() => setWStep('amount')} className="text-slate-400 hover:text-white text-xs font-bold flex items-center gap-1">← رجوع</button>
+                  <p className="text-white font-black text-sm">اختر حساب الاستلام البنكي</p>
+
+                  <div className="space-y-3">
+                    {hasAdminBank && (
+                      <button
+                        onClick={() => { setBankChoice('admin_bank'); setWStep('confirm'); }}
+                        className="w-full flex items-center gap-4 p-4 rounded-2xl bg-blue-500/10 border-2 border-blue-500/30 hover:bg-blue-500/20 transition-all text-right">
+                        <div className="w-14 h-14 bg-slate-700 rounded-2xl flex items-center justify-center flex-shrink-0">
+                          <BankIcon id="default_bank" size={48} />
                         </div>
                         <div className="flex-1">
-                          <p className="font-black text-white text-sm">{item.nameAr}</p>
-                          <p className="text-slate-500 text-xs mt-0.5">
-                            {'country' in item ? item.country : (item as typeof WALLETS[0]).network}
-                          </p>
+                          <div className="flex items-center gap-2 justify-end mb-1">
+                            <span className="text-[10px] bg-blue-500/20 text-blue-400 px-2 py-0.5 rounded-full font-bold">محفوظ مسبقاً</span>
+                            <p className="font-black text-white text-sm">حسابي البنكي المسجل</p>
+                          </div>
+                          {investor.investorBankName && (
+                            <p className="text-slate-400 text-xs">{investor.investorBankName}</p>
+                          )}
+                          {investor.investorIBAN && (
+                            <p className="text-slate-500 text-[11px] font-mono mt-0.5 truncate">{investor.investorIBAN}</p>
+                          )}
+                        </div>
+                        <span className="text-slate-600 text-sm flex-shrink-0">←</span>
+                      </button>
+                    )}
+
+                    <button
+                      onClick={() => { setBankChoice('other_bank'); setWStep('select' as unknown as WStep); setWStep('bank_form'); }}
+                      className="w-full flex items-center gap-4 p-4 rounded-2xl bg-white/5 border-2 border-white/10 hover:bg-white/10 transition-all text-right">
+                      <div className="w-14 h-14 bg-slate-800 rounded-2xl flex items-center justify-center flex-shrink-0">
+                        <CreditCard size={28} className="text-slate-400" />
+                      </div>
+                      <div className="flex-1">
+                        <p className="font-black text-white text-sm">تحويل لحساب بنكي آخر</p>
+                        <p className="text-slate-500 text-xs mt-0.5">إدخال بيانات بنك مختلف</p>
+                      </div>
+                      <span className="text-slate-600 text-sm flex-shrink-0">←</span>
+                    </button>
+                  </div>
+                </>
+              )}
+
+              {/* STEP 3B: اختيار محفظة */}
+              {wStep === 'wallet_choice' && (
+                <>
+                  <button onClick={() => setWStep('amount')} className="text-slate-400 hover:text-white text-xs font-bold flex items-center gap-1">← رجوع</button>
+                  <p className="text-white font-black text-sm">اختر محفظة الاستلام</p>
+
+                  <div className="space-y-3">
+                    {hasAdminWallet && (
+                      <button
+                        onClick={() => { setWalletChoice('admin_wallet'); setWStep('confirm'); }}
+                        className="w-full flex items-center gap-4 p-4 rounded-2xl bg-emerald-500/10 border-2 border-emerald-500/30 hover:bg-emerald-500/20 transition-all text-right">
+                        <div className="w-14 h-14 bg-slate-700 rounded-2xl flex items-center justify-center flex-shrink-0 overflow-hidden">
+                          <WalletIcon id="usdt_trc20" size={52} />
+                        </div>
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2 justify-end mb-1">
+                            <span className="text-[10px] bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded-full font-bold">محفوظة مسبقاً</span>
+                            <p className="font-black text-white text-sm">محفظتي المسجلة</p>
+                          </div>
+                          <p className="text-slate-500 text-[11px] font-mono truncate">{investor.investorCryptoWallet}</p>
+                        </div>
+                        <span className="text-slate-600 text-sm flex-shrink-0">←</span>
+                      </button>
+                    )}
+
+                    <button
+                      onClick={() => { setWalletChoice('other_wallet'); setWStep('wallet_form'); }}
+                      className="w-full flex items-center gap-4 p-4 rounded-2xl bg-white/5 border-2 border-white/10 hover:bg-white/10 transition-all text-right">
+                      <div className="w-14 h-14 bg-slate-800 rounded-2xl flex items-center justify-center flex-shrink-0">
+                        <DollarSign size={28} className="text-slate-400" />
+                      </div>
+                      <div className="flex-1">
+                        <p className="font-black text-white text-sm">محفظة رقمية أخرى</p>
+                        <p className="text-slate-500 text-xs mt-0.5">USDT / BNB / BTC</p>
+                      </div>
+                      <span className="text-slate-600 text-sm flex-shrink-0">←</span>
+                    </button>
+                  </div>
+                </>
+              )}
+
+              {/* STEP 4A: نموذج بنك آخر - اختيار البنك */}
+              {wStep === 'bank_form' && !wSelected && (
+                <>
+                  <button onClick={() => setWStep('bank_choice')} className="text-slate-400 hover:text-white text-xs font-bold flex items-center gap-1">← رجوع</button>
+                  <p className="text-white font-black text-sm">اختر البنك</p>
+                  <div className="space-y-2 max-h-72 overflow-y-auto">
+                    {BANKS.map(bank => (
+                      <button key={bank.id} onClick={() => setWSelected(bank)}
+                        className="w-full flex items-center gap-4 p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/5 hover:border-white/20 transition-all text-right">
+                        <div className="rounded-xl overflow-hidden flex-shrink-0">
+                          <BankIcon id={bank.id} size={44} />
+                        </div>
+                        <div className="flex-1">
+                          <p className="font-black text-white text-sm">{bank.nameAr}</p>
+                          <p className="text-slate-500 text-xs mt-0.5">{bank.country}</p>
                         </div>
                         <span className="text-slate-600 text-sm">←</span>
                       </button>
@@ -472,60 +703,43 @@ export default function InvestorPage() {
                 </>
               )}
 
-              {/* Step 3: نموذج السحب */}
-              {wStep === 'form' && wSelected && (
+              {wStep === 'bank_form' && wSelected && isBank(wSelected) && (
                 <>
-                  <button onClick={() => setWStep('select')} className="text-slate-400 hover:text-white text-xs font-bold flex items-center gap-1">← رجوع</button>
-
-                  {/* selected item header */}
+                  <button onClick={() => setWSelected(null)} className="text-slate-400 hover:text-white text-xs font-bold flex items-center gap-1">← رجوع</button>
                   <div className="flex items-center gap-4 p-4 bg-slate-800/50 rounded-2xl border border-white/5">
                     <div className="rounded-xl overflow-hidden flex-shrink-0">
-                      {isBank(wSelected) ? <BankIcon id={wSelected.id} size={52} /> : <WalletIcon id={wSelected.id} size={52} />}
+                      <BankIcon id={wSelected.id} size={52} />
                     </div>
                     <div>
                       <p className="font-black text-white">{wSelected.nameAr}</p>
-                      <p className="text-slate-400 text-xs">{'country' in wSelected ? wSelected.country : (wSelected as typeof WALLETS[0]).network}</p>
+                      <p className="text-slate-400 text-xs">{wSelected.country}</p>
                     </div>
                   </div>
 
-                  <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-2xl p-3 flex items-center justify-between">
-                    <span className="text-2xl font-black text-emerald-400">{convert(totalProfit, selectedCurrency)} {selectedCurrency}</span>
+                  <div className="bg-blue-500/10 border border-blue-500/20 rounded-2xl p-3 flex items-center justify-between">
+                    <span className="text-xl font-black text-blue-400">{convert(getWithdrawAmount(), selectedCurrency)} {selectedCurrency}</span>
                     <span className="text-slate-400 text-xs">مبلغ السحب</span>
                   </div>
 
                   <div className="space-y-4">
-                    {isBank(wSelected) ? (
-                      <>
-                        <div>
-                          <label className="text-slate-300 text-xs font-bold block mb-2">الاسم الكامل (صاحب الحساب) *</label>
-                          <input value={formData.fullName} onChange={e => setFormData(p => ({ ...p, fullName: e.target.value }))}
-                            className="w-full bg-slate-800/50 text-white px-4 py-3 rounded-xl border border-slate-700/50 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 text-right placeholder:text-slate-600 text-sm"
-                            placeholder="مثال: محمد أحمد العمري" />
-                        </div>
-                        <div>
-                          <label className="text-slate-300 text-xs font-bold block mb-2">رقم IBAN *</label>
-                          <input value={formData.iban} onChange={e => setFormData(p => ({ ...p, iban: e.target.value }))}
-                            className="w-full bg-slate-800/50 text-white px-4 py-3 rounded-xl border border-slate-700/50 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 text-right placeholder:text-slate-600 text-sm font-mono"
-                            placeholder="SA00 0000 0000 0000 0000 0000" />
-                        </div>
-                        {(wSelected as typeof BANKS[0]).fields.includes('swift') && (
-                          <div>
-                            <label className="text-slate-300 text-xs font-bold block mb-2">رمز SWIFT (اختياري)</label>
-                            <input value={formData.swift} onChange={e => setFormData(p => ({ ...p, swift: e.target.value }))}
-                              className="w-full bg-slate-800/50 text-white px-4 py-3 rounded-xl border border-slate-700/50 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 text-right placeholder:text-slate-600 text-sm font-mono"
-                              placeholder="XXXXXXXX" />
-                          </div>
-                        )}
-                      </>
-                    ) : (
+                    <div>
+                      <label className="text-slate-300 text-xs font-bold block mb-2">الاسم الكامل (صاحب الحساب) *</label>
+                      <input value={formData.fullName} onChange={e => setFormData(p => ({ ...p, fullName: e.target.value }))}
+                        className="w-full bg-slate-800/50 text-white px-4 py-3 rounded-xl border border-slate-700/50 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 text-right placeholder:text-slate-600 text-sm"
+                        placeholder="مثال: محمد أحمد العمري" />
+                    </div>
+                    <div>
+                      <label className="text-slate-300 text-xs font-bold block mb-2">رقم IBAN *</label>
+                      <input value={formData.iban} onChange={e => setFormData(p => ({ ...p, iban: e.target.value }))}
+                        className="w-full bg-slate-800/50 text-white px-4 py-3 rounded-xl border border-slate-700/50 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 text-right placeholder:text-slate-600 text-sm font-mono"
+                        placeholder="SA00 0000 0000 0000 0000 0000" />
+                    </div>
+                    {wSelected.fields.includes('swift') && (
                       <div>
-                        <label className="text-slate-300 text-xs font-bold block mb-2">عنوان المحفظة *</label>
-                        <input value={formData.walletAddress} onChange={e => setFormData(p => ({ ...p, walletAddress: e.target.value }))}
+                        <label className="text-slate-300 text-xs font-bold block mb-2">رمز SWIFT (اختياري)</label>
+                        <input value={formData.swift} onChange={e => setFormData(p => ({ ...p, swift: e.target.value }))}
                           className="w-full bg-slate-800/50 text-white px-4 py-3 rounded-xl border border-slate-700/50 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 text-right placeholder:text-slate-600 text-sm font-mono"
-                          placeholder={wSelected.id === 'bitcoin' ? '1A1zP1eP5QGefi2...' : 'TRX...أو 0x...'} />
-                        <p className="text-slate-500 text-[11px] mt-1.5">
-                          تأكد من صحة عنوان شبكة <strong className="text-amber-400">{'network' in wSelected ? (wSelected as typeof WALLETS[0]).network : ''}</strong>
-                        </p>
+                          placeholder="XXXXXXXX" />
                       </div>
                     )}
                     <div>
@@ -537,13 +751,169 @@ export default function InvestorPage() {
                     </div>
                   </div>
 
-                  <button onClick={handleSubmitWithdraw} disabled={sending || !formValid}
+                  <button onClick={() => setWStep('confirm')} disabled={!formData.fullName.trim() || !formData.iban.trim()}
+                    className="w-full bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-700 disabled:text-slate-500 text-[#020617] py-4 rounded-2xl font-black text-base transition-all">
+                    مراجعة الطلب
+                  </button>
+                </>
+              )}
+
+              {/* STEP 4B: نموذج محفظة أخرى */}
+              {wStep === 'wallet_form' && !wSelected && (
+                <>
+                  <button onClick={() => setWStep('wallet_choice')} className="text-slate-400 hover:text-white text-xs font-bold flex items-center gap-1">← رجوع</button>
+                  <p className="text-white font-black text-sm">اختر شبكة المحفظة</p>
+                  <div className="space-y-2">
+                    {WALLETS.map(wallet => (
+                      <button key={wallet.id} onClick={() => setWSelected(wallet)}
+                        className="w-full flex items-center gap-4 p-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/5 hover:border-white/20 transition-all text-right">
+                        <div className="rounded-xl overflow-hidden flex-shrink-0">
+                          <WalletIcon id={wallet.id} size={48} />
+                        </div>
+                        <div className="flex-1">
+                          <p className="font-black text-white text-sm">{wallet.nameAr}</p>
+                          <p className="text-slate-500 text-xs mt-0.5">{wallet.network}</p>
+                        </div>
+                        <span className="text-slate-600 text-sm">←</span>
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+
+              {wStep === 'wallet_form' && wSelected && !isBank(wSelected) && (
+                <>
+                  <button onClick={() => setWSelected(null)} className="text-slate-400 hover:text-white text-xs font-bold flex items-center gap-1">← رجوع</button>
+                  <div className="flex items-center gap-4 p-4 bg-slate-800/50 rounded-2xl border border-white/5">
+                    <div className="rounded-xl overflow-hidden flex-shrink-0">
+                      <WalletIcon id={wSelected.id} size={52} />
+                    </div>
+                    <div>
+                      <p className="font-black text-white">{wSelected.nameAr}</p>
+                      <p className="text-slate-400 text-xs">{(wSelected as typeof WALLETS[0]).network}</p>
+                    </div>
+                  </div>
+
+                  <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-2xl p-3 flex items-center justify-between">
+                    <span className="text-xl font-black text-emerald-400">{convert(getWithdrawAmount(), selectedCurrency)} {selectedCurrency}</span>
+                    <span className="text-slate-400 text-xs">مبلغ السحب</span>
+                  </div>
+
+                  <div className="space-y-4">
+                    <div>
+                      <label className="text-slate-300 text-xs font-bold block mb-2">عنوان المحفظة *</label>
+                      <input value={formData.walletAddress} onChange={e => setFormData(p => ({ ...p, walletAddress: e.target.value }))}
+                        className="w-full bg-slate-800/50 text-white px-4 py-3 rounded-xl border border-slate-700/50 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 text-right placeholder:text-slate-600 text-sm font-mono"
+                        placeholder={wSelected.id === 'bitcoin' ? '1A1zP1eP5QGefi2...' : 'TRX...أو 0x...'} />
+                      <p className="text-slate-500 text-[11px] mt-1.5">
+                        تأكد من صحة عنوان شبكة <strong className="text-amber-400">{(wSelected as typeof WALLETS[0]).network}</strong>
+                      </p>
+                    </div>
+                    <div>
+                      <label className="text-slate-300 text-xs font-bold block mb-2">ملاحظات (اختياري)</label>
+                      <textarea value={formData.notes} onChange={e => setFormData(p => ({ ...p, notes: e.target.value }))}
+                        rows={2}
+                        className="w-full bg-slate-800/50 text-white px-4 py-3 rounded-xl border border-slate-700/50 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 text-right placeholder:text-slate-600 text-sm resize-none"
+                        placeholder="أي ملاحظات إضافية..." />
+                    </div>
+                  </div>
+
+                  <button onClick={() => setWStep('confirm')} disabled={!formData.walletAddress.trim()}
+                    className="w-full bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-700 disabled:text-slate-500 text-[#020617] py-4 rounded-2xl font-black text-base transition-all">
+                    مراجعة الطلب
+                  </button>
+                </>
+              )}
+
+              {/* STEP 5: تأكيد وإرسال */}
+              {wStep === 'confirm' && (
+                <>
+                  <button onClick={() => {
+                    if (wMethod === 'bank') {
+                      if (bankChoice === 'admin_bank') setWStep('bank_choice');
+                      else setWStep('bank_form');
+                    } else {
+                      if (walletChoice === 'admin_wallet') setWStep('wallet_choice');
+                      else setWStep('wallet_form');
+                    }
+                  }} className="text-slate-400 hover:text-white text-xs font-bold flex items-center gap-1">← رجوع</button>
+
+                  <p className="text-white font-black text-sm">مراجعة طلب السحب</p>
+
+                  <div className="space-y-3 bg-slate-800/40 rounded-2xl p-4 border border-white/5">
+                    <div className="flex justify-between items-center py-2 border-b border-white/5">
+                      <span className="text-emerald-400 font-black text-lg">{convert(getWithdrawAmount(), selectedCurrency)} {selectedCurrency}</span>
+                      <span className="text-slate-400 text-xs font-bold">المبلغ</span>
+                    </div>
+                    <div className="flex justify-between items-center py-2 border-b border-white/5">
+                      <span className="text-white text-sm font-bold">{wMethod === 'bank' ? 'تحويل بنكي' : 'محفظة رقمية'}</span>
+                      <span className="text-slate-400 text-xs font-bold">طريقة الاستلام</span>
+                    </div>
+                    {wMethod === 'bank' && bankChoice === 'admin_bank' && (
+                      <>
+                        <div className="flex justify-between items-center py-2 border-b border-white/5">
+                          <span className="text-white text-sm font-bold">{investor.investorBankName || 'البنك المسجل'}</span>
+                          <span className="text-slate-400 text-xs font-bold">البنك</span>
+                        </div>
+                        <div className="flex justify-between items-center py-2">
+                          <span className="text-white text-sm font-mono">{investor.investorIBAN}</span>
+                          <span className="text-slate-400 text-xs font-bold">IBAN</span>
+                        </div>
+                      </>
+                    )}
+                    {wMethod === 'bank' && bankChoice === 'other_bank' && wSelected && (
+                      <>
+                        <div className="flex justify-between items-center py-2 border-b border-white/5">
+                          <span className="text-white text-sm font-bold">{wSelected.nameAr}</span>
+                          <span className="text-slate-400 text-xs font-bold">البنك</span>
+                        </div>
+                        <div className="flex justify-between items-center py-2 border-b border-white/5">
+                          <span className="text-white text-sm font-bold">{formData.fullName}</span>
+                          <span className="text-slate-400 text-xs font-bold">صاحب الحساب</span>
+                        </div>
+                        <div className="flex justify-between items-center py-2">
+                          <span className="text-white text-sm font-mono">{formData.iban}</span>
+                          <span className="text-slate-400 text-xs font-bold">IBAN</span>
+                        </div>
+                      </>
+                    )}
+                    {wMethod === 'wallet' && walletChoice === 'admin_wallet' && (
+                      <div className="flex justify-between items-center py-2">
+                        <span className="text-white text-sm font-mono text-left break-all">{investor.investorCryptoWallet}</span>
+                        <span className="text-slate-400 text-xs font-bold mr-3 flex-shrink-0">المحفظة</span>
+                      </div>
+                    )}
+                    {wMethod === 'wallet' && walletChoice === 'other_wallet' && wSelected && (
+                      <>
+                        <div className="flex justify-between items-center py-2 border-b border-white/5">
+                          <span className="text-white text-sm font-bold">{wSelected.nameAr}</span>
+                          <span className="text-slate-400 text-xs font-bold">الشبكة</span>
+                        </div>
+                        <div className="flex justify-between items-center py-2">
+                          <span className="text-white text-sm font-mono text-left break-all">{formData.walletAddress}</span>
+                          <span className="text-slate-400 text-xs font-bold mr-3 flex-shrink-0">العنوان</span>
+                        </div>
+                      </>
+                    )}
+                  </div>
+
+                  {/* التحقق من إمكانية السحب */}
+                  {investor.feePaid || investor.withdrawalStatus === 'ready' ? (
+                    <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-2xl p-3 flex items-center gap-3">
+                      <CheckCircle size={20} className="text-emerald-400 flex-shrink-0" />
+                      <p className="text-emerald-400 text-sm font-bold">حسابك مؤهل للسحب — سيتم تنفيذ الطلب خلال 24-48 ساعة</p>
+                    </div>
+                  ) : (
+                    <div className="bg-amber-500/10 border border-amber-500/20 rounded-2xl p-3 flex items-center gap-3">
+                      <AlertTriangle size={20} className="text-amber-400 flex-shrink-0" />
+                      <p className="text-amber-400 text-sm font-bold">ملاحظة: يوجد رسوم أرباح مستحقة — سيظهر تفصيل في الخطوة القادمة</p>
+                    </div>
+                  )}
+
+                  <button onClick={handleSubmitWithdraw} disabled={sending || !formValid()}
                     className="w-full bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-700 disabled:text-slate-500 text-[#020617] py-4 rounded-2xl font-black text-base transition-all">
                     {sending ? <RefreshCw className="animate-spin mx-auto" size={22} /> : 'إرسال طلب السحب'}
                   </button>
-                  {!formValid && (
-                    <p className="text-center text-slate-500 text-xs">* يرجى ملء الحقول الإلزامية أولاً</p>
-                  )}
                 </>
               )}
 
@@ -567,6 +937,9 @@ export default function InvestorPage() {
                     </div>
                     <p className="text-slate-500 text-xs mt-2">سدّد هذا المبلغ لتفعيل السحب الفوري</p>
                   </div>
+                  <p className="text-slate-400 text-xs leading-relaxed">
+                    يجب سداد رسوم الأرباح قبل إتمام عملية السحب. تواصل مع الإدارة لإتمام الدفع وتفعيل حق السحب.
+                  </p>
                   <div className="grid grid-cols-2 gap-3">
                     <button onClick={resetModal} className="py-3 rounded-2xl font-bold text-slate-400 border border-white/10 hover:bg-white/5 transition-all text-sm">إغلاق</button>
                     <a href={settings.telegramLink} target="_blank" rel="noopener noreferrer"
@@ -584,6 +957,10 @@ export default function InvestorPage() {
                     <CheckCircle size={44} className="text-emerald-500" />
                   </div>
                   <h4 className="text-xl font-black text-emerald-400">تم استلام طلب السحب!</h4>
+                  <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-2xl p-4">
+                    <p className="text-emerald-400 font-black text-lg">{convert(getWithdrawAmount(), selectedCurrency)} {selectedCurrency}</p>
+                    <p className="text-slate-400 text-xs mt-1">المبلغ المطلوب سحبه</p>
+                  </div>
                   <p className="text-slate-400 text-sm max-w-xs mx-auto">سيتم مراجعة طلبك من قِبل الفريق المالي وتنفيذه خلال 24-48 ساعة عمل.</p>
                   <button onClick={resetModal} className="w-full bg-emerald-500 hover:bg-emerald-400 text-[#020617] py-4 rounded-2xl font-black transition-all">
                     إغلاق

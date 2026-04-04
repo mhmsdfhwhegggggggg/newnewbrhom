@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <rect width="200" height="200" rx="36" fill="#1A6B3C"/>
+  <g transform="translate(100,90)">
+    <path d="M0,-55 L14,-20 L52,-20 L22,2 L34,38 L0,16 L-34,38 L-22,2 L-52,-20 L-14,-20 Z" fill="#FECC02"/>
+  </g>
+  <text x="100" y="170" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="22" fill="#fff" letter-spacing="2">KFH</text>
+</svg>

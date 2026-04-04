@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <rect width="200" height="200" rx="36" fill="#4B0082"/>
+  <circle cx="100" cy="95" r="46" fill="none" stroke="#fff" stroke-width="10"/>
+  <path d="M130,125 L155,155" stroke="#fff" stroke-width="12" stroke-linecap="round"/>
+  <text x="100" y="168" text-anchor="middle" font-family="Arial Black, sans-serif" font-weight="900" font-size="18" fill="#fff" letter-spacing="2">QNB</text>
+</svg>
