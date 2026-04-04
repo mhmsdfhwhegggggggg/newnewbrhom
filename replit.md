@@ -1,27 +1,79 @@
-# Workspace
+# DIFC Dubai Shares — Investment Platform
 
 ## Overview
+A full-stack Arabic RTL investment platform simulating the DIFC (Dubai International Financial Centre) environment. Built with React + Vite (frontend) and Express + PostgreSQL (backend).
 
-pnpm workspace monorepo using TypeScript. Each package manages its own dependencies.
+## Architecture
 
-## Stack
+### Artifacts
+- **dubai-shares** (port 24489): React + Vite frontend — main investment platform
+- **api-server** (port 8080): Express + PostgreSQL backend — all data APIs
 
-- **Monorepo tool**: pnpm workspaces
-- **Node.js version**: 24
-- **Package manager**: pnpm
-- **TypeScript version**: 5.9
-- **API framework**: Express 5
-- **Database**: PostgreSQL + Drizzle ORM
-- **Validation**: Zod (`zod/v4`), `drizzle-zod`
-- **API codegen**: Orval (from OpenAPI spec)
-- **Build**: esbuild (CJS bundle)
+### Tech Stack
+- Frontend: React 19, TypeScript, Vite, Tailwind CSS v4, react-router-dom v7, Recharts
+- Backend: Express 5, TypeScript, pg (PostgreSQL client), pino logger
+- Database: PostgreSQL (Replit managed)
+- Fonts: Cairo (Google Fonts) — Arabic RTL
 
-## Key Commands
+## Database Tables
+- `investors` — investor accounts (username, password, capital, daily_profit, fee_paid, etc.)
+- `site_settings` — key/value admin settings (globalFeeAmount, telegramLink, etc.)
+- `packages` — investment packages
+- `offers` — market offers/announcements
+- `notifications` — system notifications including withdrawal requests
 
-- `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- `pnpm --filter @workspace/api-server run dev` — run API server locally
+## Default Credentials
+- **Investor login**: `investor1` / `pass123`
+- **Admin login**: `admin` / `admin123`
 
-See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details.
+## Key Features
+1. **Real bank/wallet logos** via clearbit API (with initials fallback)
+2. **Official withdrawal steps** per institution (11 banks + 4 wallets)
+3. **Fee rejection screen** shows `settings.globalFeeAmount` from DB when `feePaid = false`
+4. **Gulf markets** — 8 markets: UAE (DFM/ADX), Saudi (TASI), Kuwait (KSE), Qatar (QSE), Oman (MSM), Bahrain (BAH), Egypt (EGX30), Jordan (ASE)
+5. **Live price simulation** — prices update every second with realistic variance
+6. **Google translation prevention** — `translate="no"` on `<html>`, `notranslate` meta tag
+7. **Real PostgreSQL database** — all data persisted via API
+8. **Currency converter** — USD, SAR, AED, KWD, QAR with live rates
+
+## API Routes
+- `GET/POST/PATCH/DELETE /api/investors` — investor management
+- `POST /api/investors/login` — investor authentication
+- `GET/PATCH /api/settings` — site settings
+- `GET /api/rates` — exchange rates
+- `GET/POST/PATCH/DELETE /api/packages` — investment packages
+- `GET/POST/PATCH/DELETE /api/offers` — offers/announcements
+- `GET/POST/PATCH/DELETE /api/notifications` — notifications
+- `POST /api/withdraw` — withdrawal request submission
+
+## File Structure
+```
+artifacts/
+  dubai-shares/src/
+    pages/
+      HomePage.tsx        — Main landing with live market data
+      MarketsPage.tsx     — 8 Gulf markets with live stock tables
+      InvestorPage.tsx    — Investor dashboard + withdrawal flow
+      AdminPage.tsx       — Admin panel
+      OffersPage.tsx
+      PackagesPage.tsx
+      SubscribePage.tsx
+      ContactPage.tsx
+    components/
+      Header.tsx
+      Footer.tsx
+      FloatingChat.tsx
+      StockTicker.tsx
+    context/
+      SettingsContext.tsx  — Global settings + currency conversion
+  api-server/src/
+    routes/
+      investors.ts
+      settings.ts
+      packages.ts
+      offers.ts
+      notifications.ts
+      withdraw.ts
+    lib/
+      pgPool.ts           — PostgreSQL connection pool
+```
