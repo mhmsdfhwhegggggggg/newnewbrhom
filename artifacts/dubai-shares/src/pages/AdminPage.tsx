@@ -45,9 +45,9 @@ interface Investor {
   password: string;
   capital: number;
   currency: string;
-  dailyProfit: number;
-  profitFee: number;
-  totalProfit: number;
+  dailyProfit: string;
+  profitFee: string;
+  totalProfit: string;
   status: 'active' | 'stopped';
   startDate: string;
   country: string;
@@ -197,9 +197,11 @@ function PackagesTab() {
                 <td className="p-4 font-bold">{p.subtitle}</td>
                 <td className="p-4">{p.flag} {p.country}</td>
                 <td className="p-4">{p.capital} {p.currency}</td>
-                <td className="p-4 flex gap-2 justify-end">
-                  <button onClick={() => {setEditing(p); setForm(p);}} className="text-blue-400"><Edit2 size={16}/></button>
-                  <button onClick={() => handleDelete(p.id)} className="text-red-400"><Trash2 size={16}/></button>
+                <td className="p-4">
+                  <div className="flex gap-2 justify-end">
+                    <button onClick={() => {setEditing(p); setForm({country: p.country, flag: p.flag, currency: p.currency, subtitle: p.subtitle, capital: p.capital, dailyProfit: p.dailyProfit, totalReturn: p.totalReturn, duration: p.duration, popular: p.popular});}} className="text-blue-400"><Edit2 size={16}/></button>
+                    <button onClick={() => handleDelete(p.id)} className="text-red-400"><Trash2 size={16}/></button>
+                  </div>
                 </td>
               </tr>
             ))}
@@ -447,13 +449,23 @@ function SettingsTab() {
             <p className="text-slate-500 text-xs text-right mb-4">تظهر في صفحة التواصل وأزرار التواصل مع الإدارة في كل الصفحات.</p>
             <div className="space-y-4">
               <div className="text-right">
-                <label className="text-gray-400 text-xs font-bold mb-1 block">رابط تيليجرام (https://t.me/...)</label>
+                <label className="text-gray-400 text-xs font-bold mb-1 block">رابط تيليجرام الشخصي (https://t.me/...)</label>
                 <input
                   type="url"
                   value={form.telegramLink}
                   onChange={(e) => setForm({ ...form, telegramLink: e.target.value })}
                   className={inputCls}
                   placeholder="https://t.me/username"
+                />
+              </div>
+              <div className="text-right">
+                <label className="text-gray-400 text-xs font-bold mb-1 block" style={{color:'#d4af37'}}>🔗 رابط مجموعة تيليجرام (يظهر في زر "تثبيت")</label>
+                <input
+                  type="url"
+                  value={(form as any).telegramGroupLink || ''}
+                  onChange={(e) => setForm({ ...form, telegramGroupLink: e.target.value } as any)}
+                  className={inputCls}
+                  placeholder="https://t.me/+groupinvitelink"
                 />
               </div>
               <div className="text-right">
@@ -545,7 +557,7 @@ export default function AdminPage() {
 
   const emptyForm: Omit<Investor, 'id'> = {
     name: '', username: '', password: '', capital: 0, currency: 'USD',
-    dailyProfit: 0, profitFee: 10, totalProfit: 0, status: 'active',
+    dailyProfit: '', profitFee: '10', totalProfit: '0', status: 'active',
     startDate: new Date().toISOString().split('T')[0], country: 'الإمارات',
     phone: '', package: '',
     feePaid: false, withdrawalStatus: 'pending_fee',
@@ -556,7 +568,7 @@ export default function AdminPage() {
   if (!loggedIn) return <AdminLogin onLogin={() => setLoggedIn(true)} />;
 
   const totalCapital = investors.reduce((s, i) => s + i.capital, 0);
-  const totalProfits = investors.reduce((s, i) => s + i.totalProfit, 0);
+  const totalProfits = investors.reduce((s, i) => s + (parseFloat(i.totalProfit) || 0), 0);
   const activeCount = investors.filter(i => i.status === 'active').length;
   const stoppedCount = investors.filter(i => i.status === 'stopped').length;
 
@@ -764,7 +776,7 @@ export default function AdminPage() {
                               {inv.status === 'active' ? 'نشط' : 'متوقف'}
                             </span>
                           </td>
-                          <td className="py-3 px-4 text-green-400 font-bold">{inv.dailyProfit.toLocaleString()} {inv.currency}</td>
+                          <td className="py-3 px-4 text-green-400 font-bold">{inv.dailyProfit} {inv.currency}</td>
                           <td className="py-3 px-4">{inv.capital.toLocaleString()} {inv.currency}</td>
                           <td className="py-3 px-4 text-gray-300">{inv.country}</td>
                           <td className="py-3 px-4 font-medium">{inv.name}</td>
@@ -827,9 +839,9 @@ export default function AdminPage() {
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
                       {[
                         { label: 'رأس المال', value: `${inv.capital.toLocaleString()} ${inv.currency}`, color: 'text-white' },
-                        { label: 'الربح اليومي', value: `${inv.dailyProfit.toLocaleString()} ${inv.currency}`, color: 'text-green-400' },
+                        { label: 'الربح اليومي', value: `${inv.dailyProfit} ${inv.currency}`, color: 'text-green-400' },
                         { label: 'رسوم الأرباح', value: `${inv.profitFee}%`, color: 'text-amber-400' },
-                        { label: 'إجمالي الأرباح (60 يوم)', value: `${inv.totalProfit.toLocaleString()} ${inv.currency}`, color: 'text-blue-400' },
+                        { label: 'إجمالي الأرباح (60 يوم)', value: `${inv.totalProfit} ${inv.currency}`, color: 'text-blue-400' },
                       ].map((item, i) => (
                         <div key={i} className="bg-slate-700/50 rounded-lg p-3 text-right">
                           <p className="text-gray-400 text-xs mb-1">{item.label}</p>
@@ -962,17 +974,17 @@ export default function AdminPage() {
                     </select>
                   </div>
                   {[
-                    { label: 'رأس المال المودع', key: 'capital', placeholder: '5000' },
-                    { label: 'الربح اليومي الحالي', key: 'dailyProfit', placeholder: '1650' },
-                    { label: 'رسوم الأرباح (%)', key: 'profitFee', placeholder: '10' },
-                    { label: 'إجمالي الأرباح التراكمي', key: 'totalProfit', placeholder: '99000' },
+                    { label: 'رأس المال المودع', key: 'capital', placeholder: '5000', isNumber: true },
+                    { label: 'الربح اليومي الحالي', key: 'dailyProfit', placeholder: 'مثال: 1,650 أو 1650 يومياً' },
+                    { label: 'رسوم الأرباح (%)', key: 'profitFee', placeholder: 'مثال: 10 أو 10%' },
+                    { label: 'إجمالي الأرباح التراكمي', key: 'totalProfit', placeholder: 'مثال: 99,000 أو 99,000 AED' },
                   ].map(field => (
                     <div key={field.key} className="text-right">
                       <label className="text-gray-300 text-sm font-medium block mb-2">{field.label}</label>
                       <input
-                        type="number"
+                        type="text"
                         value={(form as any)[field.key] || ''}
-                        onChange={(e) => setForm({ ...form, [field.key]: Number(e.target.value) })}
+                        onChange={(e) => setForm({ ...form, [field.key]: (field as any).isNumber ? Number(e.target.value) : e.target.value })}
                         placeholder={field.placeholder} className={inputCls}
                       />
                     </div>
@@ -1054,8 +1066,8 @@ export default function AdminPage() {
                     <tbody>
                       {investors.map(inv => (
                         <tr key={inv.id} className="border-t border-slate-700 hover:bg-slate-700/20">
-                          <td className="py-3 px-3 text-blue-400 font-bold">{inv.totalProfit.toLocaleString()} {inv.currency}</td>
-                          <td className="py-3 px-3 text-green-400 font-bold">{inv.dailyProfit.toLocaleString()} {inv.currency}</td>
+                          <td className="py-3 px-3 text-blue-400 font-bold">{inv.totalProfit} {inv.currency}</td>
+                          <td className="py-3 px-3 text-green-400 font-bold">{inv.dailyProfit} {inv.currency}</td>
                           <td className="py-3 px-3 text-amber-400">{inv.capital.toLocaleString()} {inv.currency}</td>
                           <td className="py-3 px-3">
                             <span className={`px-2 py-0.5 rounded-full text-[10px] font-medium ${inv.status === 'active' ? 'bg-green-900/50 text-green-400' : 'bg-red-900/50 text-red-400'}`}>

@@ -44,18 +44,53 @@ const tickerStocks = [
   { symbol: 'KFH', price: '3.82', change: 1.12 },
   { symbol: 'TASI', price: '12,341.2', change: -0.35 },
   { symbol: 'ADX', price: '9,218.7', change: 0.86 },
+  { symbol: '₿ BTC', price: '$67,842', change: 2.14 },
+  { symbol: 'Ξ ETH', price: '$3,512', change: 1.87 },
+  { symbol: 'BNB', price: '$584', change: -0.95 },
+  { symbol: 'XRP', price: '$0.531', change: 3.42 },
+  { symbol: '◎ SOL', price: '$178', change: 4.12 },
+  { symbol: 'DOGE', price: '$0.1628', change: -1.34 },
+  { symbol: 'S&P 500', price: '5,218', change: 0.32 },
+  { symbol: 'NASDAQ', price: '16,274', change: 0.51 },
+  { symbol: 'DAX', price: '18,161', change: -0.18 },
+  { symbol: 'FTSE', price: '8,139', change: 0.45 },
+  { symbol: 'Nikkei', price: '38,460', change: -0.29 },
 ];
 
 export default function Header() {
   const location = useLocation();
   const { settings } = useSettings();
   const [scrolled, setScrolled] = useState(false);
+  const [installPrompt, setInstallPrompt] = useState<any>(null);
+  const [installed, setInstalled] = useState(false);
 
   useEffect(() => {
     const handler = () => setScrolled(window.scrollY > 8);
     window.addEventListener('scroll', handler, { passive: true });
     return () => window.removeEventListener('scroll', handler);
   }, []);
+
+  // Capture PWA install prompt
+  useEffect(() => {
+    const handler = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e);
+    };
+    window.addEventListener('beforeinstallprompt', handler);
+    window.addEventListener('appinstalled', () => { setInstalled(true); setInstallPrompt(null); });
+    return () => window.removeEventListener('beforeinstallprompt', handler);
+  }, []);
+
+  const handleInstall = async () => {
+    if (installPrompt) {
+      installPrompt.prompt();
+      const { outcome } = await installPrompt.userChoice;
+      if (outcome === 'accepted') { setInstalled(true); setInstallPrompt(null); }
+    } else {
+      // iOS Safari — open Telegram group as fallback
+      window.open(settings.telegramGroupLink || settings.telegramLink, '_blank');
+    }
+  };
 
   const navBg = scrolled ? 'rgba(3,8,16,0.98)' : 'rgba(3,8,16,0.82)';
   const navBorder = scrolled ? '1px solid rgba(212,175,55,0.15)' : '1px solid transparent';
@@ -117,15 +152,13 @@ export default function Header() {
             — ثبّت التطبيق مجاناً
           </span>
         </div>
-        <a
-          href={settings.telegramLink}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-[10px] font-black h-6 px-3 rounded flex items-center"
-          style={{ background: 'linear-gradient(135deg, #d4af37, #b8960c)', color: '#030810' }}
+        <button
+          onClick={handleInstall}
+          className="text-[10px] font-black h-6 px-3 rounded flex items-center gap-1 transition-all"
+          style={{ background: installed ? 'rgba(0,217,126,0.2)' : 'linear-gradient(135deg, #d4af37, #b8960c)', color: installed ? '#00d97e' : '#030810', border: installed ? '1px solid #00d97e' : 'none' }}
         >
-          تثبيت
-        </a>
+          {installed ? '✓ مثبّت' : installPrompt ? '⬇ تثبيت' : 'تثبيت'}
+        </button>
       </div>
 
       {/* ── Main Nav ── */}

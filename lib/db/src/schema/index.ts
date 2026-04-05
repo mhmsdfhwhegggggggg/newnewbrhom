@@ -5,6 +5,7 @@ import { z } from "zod/v4";
 export const settingsTable = pgTable("settings", {
   id: serial("id").primaryKey(),
   telegramLink: text("telegram_link").notNull().default("https://t.me/BAMBE11"),
+  telegramGroupLink: text("telegram_group_link").notNull().default("https://t.me/BAMBE11"),
   telegramUsername: text("telegram_username").notNull().default("@BAMBE11"),
   contactPhone: text("contact_phone").notNull().default("+971501234567"),
   contactWhatsApp: text("contact_whatsapp").notNull().default("+971501234567"),
@@ -43,6 +44,7 @@ export const notificationsTable = pgTable("notifications", {
   type: text("type").notNull().default("general"),
   title: text("title").notNull(),
   content: text("content").notNull(),
+  investorId: integer("investor_id"),
   read: boolean("read").notNull().default(false),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
@@ -54,9 +56,9 @@ export const investorsTable = pgTable("investors", {
   password: text("password").notNull(),
   capital: real("capital").notNull().default(0),
   currency: text("currency").notNull().default("AED"),
-  dailyProfit: real("daily_profit").notNull().default(0),
-  profitFee: real("profit_fee").notNull().default(150),
-  totalProfit: real("total_profit").notNull().default(0),
+  dailyProfit: text("daily_profit").notNull().default("0"),
+  profitFee: text("profit_fee").notNull().default("10"),
+  totalProfit: text("total_profit").notNull().default("0"),
   status: text("status").notNull().default("active"),
   startDate: text("start_date").notNull(),
   country: text("country").notNull(),

@@ -1,5 +1,15 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+
+/* ── Mobile: lock to screen width, no horizontal scroll ── */
+html, body {
+  overflow-x: hidden;
+  max-width: 100vw;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+* { box-sizing: border-box; }
+#root { overflow-x: hidden; max-width: 100vw; }
 @plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:is(.dark *));

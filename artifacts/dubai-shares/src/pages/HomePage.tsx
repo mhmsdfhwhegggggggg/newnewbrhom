@@ -1,677 +1,486 @@
 import { Link } from 'react-router-dom';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useSettings } from '../context/SettingsContext';
-import { TrendingUp, Shield, Wallet, Globe, Star, CheckCircle, MessageCircle, Phone, ArrowLeft, ExternalLink } from 'lucide-react';
+import { TrendingUp, TrendingDown, Shield, Wallet, Globe, CheckCircle, MessageCircle, Phone, ExternalLink, ArrowLeft, Star, BarChart2, Zap } from 'lucide-react';
 
-const PAGE_BG = '#030810';
-const SECTION_ALT = '#040c1a';
-const HERO_BG = '#050e1e';
-const CARD_BG = 'rgba(6,16,32,0.92)';
-const CARD_BORDER = 'rgba(255,255,255,0.07)';
-const TEXT_PRIMARY = '#dde8ff';
-const TEXT_MUTED = 'rgba(200,215,245,0.75)';
-const TEXT_FAINT = 'rgba(180,200,235,0.5)';
-const TABLE_HEADER_BG = 'rgba(93,184,234,0.06)';
-const TABLE_ROW_BORDER = 'rgba(255,255,255,0.05)';
-const GREEN = '#00e076';
-const GOLD = '#d4af37';
-const ACCENT = '#5db8ea';
+/* ─── Design Tokens ─── */
+const PAGE_BG    = '#020912';
+const CARD_BG    = 'rgba(5,14,32,0.95)';
+const CARD_BD    = 'rgba(255,255,255,0.07)';
+const PANEL_BG   = '#030c1e';
+const GREEN      = '#00d97e';
+const RED        = '#ff4c6a';
+const GOLD       = '#d4af37';
+const ACCENT     = '#3a9fd8';
+const TEXT1      = '#e2ecff';
+const TEXT2      = 'rgba(190,210,248,0.75)';
+const TEXT3      = 'rgba(160,185,230,0.45)';
 
-const marketIndices = [
-  { name: 'DFM', value: '4,385.65', change: '1.21%', up: true, label: 'سوق دبي' },
-  { name: 'ADX', value: '9,712.10', change: '0.91%', up: true, label: 'أبوظبي' },
-  { name: 'TASI', value: '11,842.30', change: '1.26%', up: true, label: 'تداول' },
+/* ─── All Market Data ─── */
+const GULF = [
+  { code:'DFM',   label:'دبي',     flag:'🇦🇪', base:4385.65, chg: 1.21 },
+  { code:'ADX',   label:'أبوظبي', flag:'🇦🇪', base:9712.10, chg: 0.91 },
+  { code:'TASI',  label:'تداول',  flag:'🇸🇦', base:11842.30, chg: 1.26 },
+  { code:'KSE',   label:'الكويت', flag:'🇰🇼', base:7656.20, chg: 1.50 },
+  { code:'QSE',   label:'قطر',    flag:'🇶🇦', base:10234.40, chg:-0.44 },
+  { code:'MSM',   label:'مسقط',   flag:'🇴🇲', base:4123.70, chg: 0.70 },
+  { code:'BAH',   label:'البحرين',flag:'🇧🇭', base:1945.30, chg: 0.32 },
+  { code:'EGX30', label:'مصر',    flag:'🇪🇬', base:26580.10, chg: 0.65 },
+  { code:'ASE',   label:'الأردن', flag:'🇯🇴', base:2345.80, chg:-0.21 },
+];
+const GLOBAL = [
+  { code:'S&P500', label:'أمريكا',  flag:'🇺🇸', base:5218.19, chg: 0.32 },
+  { code:'NASDAQ', label:'ناسداك', flag:'🇺🇸', base:16274.94, chg: 0.51 },
+  { code:'DAX',    label:'ألمانيا', flag:'🇩🇪', base:18161.01, chg:-0.18 },
+  { code:'FTSE',   label:'لندن',   flag:'🇬🇧', base:8139.83, chg: 0.45 },
+  { code:'Nikkei', label:'اليابان',flag:'🇯🇵', base:38460.08, chg:-0.29 },
+];
+const CRYPTO_BASE = [
+  { code:'BTC',   name:'بيتكوين',        color:'#f7931a', base:67842.00,  chg: 2.14  },
+  { code:'ETH',   name:'إيثيريوم',       color:'#627eea', base:3512.80,   chg: 1.87  },
+  { code:'USDT',  name:'تيثر',           color:'#26a17b', base:1.0001,    chg: 0.01  },
+  { code:'BNB',   name:'بينانس',         color:'#f3ba2f', base:584.20,    chg:-0.95  },
+  { code:'SOL',   name:'سولانا',         color:'#9945ff', base:178.45,    chg: 4.12  },
+  { code:'USDC',  name:'يو إس دي سي',    color:'#2775ca', base:1.0000,    chg: 0.00  },
+  { code:'XRP',   name:'ريبل',           color:'#00aae4', base:0.5312,    chg: 3.42  },
+  { code:'TON',   name:'تون كوين',       color:'#0098ea', base:5.82,      chg: 1.58  },
+  { code:'DOGE',  name:'دوج',            color:'#c2a633', base:0.1628,    chg:-1.34  },
+  { code:'ADA',   name:'كاردانو',        color:'#0033ad', base:0.4821,    chg: 2.05  },
+  { code:'TRX',   name:'ترون',           color:'#ff0013', base:0.1278,    chg: 0.83  },
+  { code:'AVAX',  name:'أفالانش',        color:'#e84142', base:36.72,     chg:-0.67  },
+  { code:'SHIB',  name:'شيبا إينو',      color:'#fda32b', base:0.0000238, chg: 5.12  },
+  { code:'LINK',  name:'تشين لينك',      color:'#2a5ada', base:14.82,     chg: 2.33  },
+  { code:'BCH',   name:'بيتكوين كاش',   color:'#8dc351', base:478.20,    chg: 1.67  },
+  { code:'DOT',   name:'بولكادوت',       color:'#e6007a', base:7.18,      chg:-2.31  },
+  { code:'LTC',   name:'لايتكوين',       color:'#bfbbbb', base:84.31,     chg: 1.12  },
+  { code:'NEAR',  name:'نير بروتوكول',   color:'#00c08b', base:6.94,      chg: 3.71  },
+  { code:'MATIC', name:'بوليجون',        color:'#8247e5', base:0.7182,    chg:-1.44  },
+  { code:'UNI',   name:'يوني سواب',      color:'#ff007a', base:9.34,      chg: 1.22  },
+  { code:'ICP',   name:'إنترنت كمبيوتر', color:'#29abe2', base:12.47,     chg:-0.89  },
+  { code:'APT',   name:'أبتوس',          color:'#00b4c6', base:10.81,     chg: 2.54  },
+  { code:'ATOM',  name:'كوزموس',         color:'#2e3148', base:8.92,      chg:-1.18  },
+  { code:'INJ',   name:'إنجكتيف',        color:'#00b4d8', base:29.14,     chg: 4.87  },
+  { code:'SUI',   name:'سوي',            color:'#4ca3ff', base:1.82,      chg: 6.21  },
+  { code:'OP',    name:'أوبتيميزم',      color:'#ff0420', base:2.68,      chg:-0.92  },
+  { code:'ARB',   name:'أربيترم',        color:'#12aaff', base:1.02,      chg:-1.55  },
+  { code:'HBAR',  name:'هيدرا',          color:'#00b4c7', base:0.0921,    chg: 1.74  },
+  { code:'FIL',   name:'فيلكوين',        color:'#0090ff', base:5.82,      chg:-2.44  },
+  { code:'VET',   name:'في تشين',        color:'#15bdff', base:0.0381,    chg: 2.12  },
+  { code:'CRO',   name:'كريبتو كوم',     color:'#002d74', base:0.1267,    chg:-0.78  },
+  { code:'ALGO',  name:'ألجوراند',       color:'#00b283', base:0.1892,    chg: 1.33  },
+  { code:'ETC',   name:'إيثيريوم كلاسيك',color:'#328332',base:26.84,     chg:-1.12  },
+  { code:'SAND',  name:'سانبوكس',        color:'#04adef', base:0.4312,    chg: 3.44  },
+  { code:'MANA',  name:'ديسنترالاند',    color:'#ff2d55', base:0.3917,    chg: 2.18  },
+  { code:'WLD',   name:'ورلد كوين',      color:'#9b5de5', base:4.81,      chg:-3.21  },
+  { code:'PEPE',  name:'بيبي',           color:'#479f4b', base:0.0000129, chg: 8.43  },
+  { code:'FTM',   name:'فانتوم',         color:'#1969ff', base:0.6843,    chg:-1.67  },
+  { code:'AAVE',  name:'آيف',            color:'#b6509e', base:87.34,     chg: 2.91  },
+  { code:'MKR',   name:'ميكر',           color:'#1aab9b', base:2841.00,   chg:-0.54  },
+];
+const UAE_STOCKS = [
+  { name:'إعمار العقارية',         code:'EMAAR', base:8.32,  chg: 1.71, vol:'210M' },
+  { name:'بنك دبي الإسلامي',       code:'DIB',   base:6.12,  chg:-1.29, vol:'156M' },
+  { name:'ديوا',                    code:'DEWA',  base:2.84,  chg: 1.43, vol:'92M'  },
+  { name:'الإمارات دبي الوطني',    code:'ENBD',  base:19.80, chg: 1.54, vol:'305M' },
+  { name:'بنك أبوظبي الأول',       code:'FAB',   base:16.44, chg:-1.36, vol:'274M' },
+  { name:'أدنوك للتوزيع',          code:'ADNOC', base:3.92,  chg:-1.51, vol:'127M' },
+  { name:'e& الإمارات',            code:'E&',    base:23.10, chg:-1.28, vol:'201M' },
+  { name:'الدار العقارية',          code:'ALDAR', base:5.77,  chg: 1.94, vol:'338M' },
+  { name:'مجموعة الموانئ DP World',code:'DPW',   base:22.45, chg: 0.87, vol:'88M'  },
+  { name:'أبوظبي الأول للتأمين',   code:'ADNIC', base:8.95,  chg: 1.10, vol:'42M'  },
 ];
 
-const statsData = [
-  { value: '+15,800', label: 'مستثمر', sublabel: 'مستثمرين نشطين' },
-  { value: '8+', label: 'سنوات', sublabel: 'خبرة' },
-  { value: '99.8%', label: 'نسبة النجاح', sublabel: '' },
-  { value: '60 يوم', label: 'مدة الاستثمار', sublabel: 'ضمان استرداد' },
-];
+function useLiveData<T extends { base: number; chg: number }>(initial: T[], interval = 1200) {
+  const [data, setData] = useState(initial.map(d => ({ ...d, price: d.base, change: d.chg })));
+  useEffect(() => {
+    const id = setInterval(() => {
+      setData(prev => prev.map(d => {
+        const drift = (Math.random() - 0.48) * d.price * 0.0008;
+        const np = Math.max(d.base * 0.85, d.price + drift);
+        const nc = d.change + (Math.random() - 0.49) * 0.03;
+        return { ...d, price: np, change: nc };
+      }));
+    }, interval);
+    return () => clearInterval(id);
+  }, [interval]);
+  return data;
+}
 
-const whyChooseUs = [
-  { icon: <TrendingUp size={24} style={{ color: GREEN }} />, title: 'أرباح يومية مضمونة', desc: 'عوائد يومية ثابتة من ادارة محافظنا الخليجية' },
-  { icon: <Shield size={24} style={{ color: ACCENT }} />, title: 'حماية 100% لرأس المال', desc: 'أموالك محمية بالكامل خلال فترة استثمارك دبي' },
-  { icon: <Wallet size={24} style={{ color: GREEN }} />, title: 'سحب يومي فوري للأرباح', desc: 'أسرع طريقة لحصولك على أرباحك يومياً بلا تأخير' },
-  { icon: <Globe size={24} style={{ color: ACCENT }} />, title: 'خدمة خليجية شاملة', desc: 'باقات للإمارات والكويت وقطر والسعودية' },
-];
+function Chip({ code, flag, label, price, change, decimals = 2 }: any) {
+  const up = change >= 0;
+  return (
+    <div className="rounded-xl p-2.5 text-center flex-shrink-0 w-[90px]"
+      style={{ backgroundColor: CARD_BG, border: `1px solid ${up ? GREEN + '22' : RED + '22'}` }}>
+      <div className="text-sm mb-0.5">{flag}</div>
+      <div className="text-[10px] font-black mb-0.5" style={{ color: GOLD }}>{code}</div>
+      <div className="text-[11px] font-bold tabular-nums" style={{ color: TEXT1 }}>
+        {price > 999 ? price.toLocaleString('en-US', { maximumFractionDigits: 0 }) : price.toFixed(decimals)}
+      </div>
+      <div className="text-[10px] font-bold" style={{ color: up ? GREEN : RED }}>
+        {up ? '▲' : '▼'} {Math.abs(change).toFixed(2)}%
+      </div>
+    </div>
+  );
+}
 
-const initialStocks = [
-  { name: 'إعمار العقارية', code: 'EMAAR', price: 8.32, change: 1.71, up: true, volume: '210M' },
-  { name: 'بنك دبي الإسلامي', code: 'DIB', price: 6.12, change: -1.29, up: false, volume: '156M' },
-  { name: 'ديوا', code: 'DEWA', price: 2.84, change: 1.43, up: true, volume: '92M' },
-  { name: 'الإمارات دبي الوطني', code: 'ENBD', price: 19.80, change: 1.54, up: true, volume: '305M' },
-  { name: 'بنك أبوظبي الأول', code: 'FAB', price: 16.44, change: -1.36, up: false, volume: '274M' },
-  { name: 'أدنوك للتوزيع', code: 'ADNOC', price: 3.92, change: -1.51, up: false, volume: '127M' },
-  { name: 'e& الإمارات', code: 'E&', price: 23.10, change: -1.28, up: false, volume: '201M' },
-  { name: 'الدار العقارية', code: 'ALDAR', price: 5.77, change: 1.94, up: true, volume: '338M' },
-];
+function fmtCryptoPrice(price: number): string {
+  if (price >= 1000)  return price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  if (price >= 1)     return price.toFixed(2);
+  if (price >= 0.01)  return price.toFixed(4);
+  if (price >= 0.0001)return price.toFixed(6);
+  return price.toFixed(8);
+}
 
-const testimonials = [
-  { name: 'محمد العمري', country: 'الإمارات', stars: 5, text: '"بدأت بمبلغ 5,000 درهم والآن أستلم 1,650 درهم يومياً"', flag: '🇦🇪' },
-  { name: 'عبدالله الرشيد', country: 'السعودية', stars: 5, text: '"الفريق محترف، والأرباح تصل يومياً بدون تأخير. أنصح بها"', flag: '🇸🇦' },
-  { name: 'فاطمة المنصور', country: 'الكويت', stars: 5, text: '"أرباح منتظمة والدعم ممتاز. تجربة رائعة جداً"', flag: '🇰🇼' },
-];
+function CryptoRow({ code, name, color, price, change, rank }: any) {
+  const up = change >= 0;
+  return (
+    <div className="flex items-center justify-between py-2.5 px-3 border-b"
+      style={{ borderColor: 'rgba(255,255,255,0.04)' }}>
+      {/* Change % */}
+      <div className="flex items-center gap-1.5" style={{ minWidth: 72 }}>
+        {up
+          ? <TrendingUp size={13} style={{ color: GREEN }} />
+          : <TrendingDown size={13} style={{ color: RED }} />}
+        <span className="text-[11px] font-bold tabular-nums" style={{ color: up ? GREEN : RED }}>
+          {up ? '+' : ''}{change.toFixed(2)}%
+        </span>
+      </div>
+      {/* Price */}
+      <span className="text-[11px] font-bold tabular-nums" style={{ color: TEXT1 }}>
+        ${fmtCryptoPrice(price)}
+      </span>
+      {/* Name + icon */}
+      <div className="flex items-center gap-2 text-right">
+        <div>
+          <div className="text-xs font-black" style={{ color: TEXT1 }}>{code}</div>
+          <div className="text-[10px]" style={{ color: TEXT3 }}>{name}</div>
+        </div>
+        <div className="w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-black flex-shrink-0"
+          style={{ backgroundColor: color + '28', color, border: `1px solid ${color}44` }}>
+          {rank <= 9 ? rank : code.slice(0,1)}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function StockRow({ name, code, price, change, vol }: any) {
+  const up = change >= 0;
+  return (
+    <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
+      <td className="py-2 px-3 text-xs tabular-nums" style={{ color: TEXT2 }}>{vol}</td>
+      <td className="py-2 px-3 text-xs font-bold tabular-nums" style={{ color: up ? GREEN : RED }}>
+        {up ? '▲' : '▼'} {Math.abs(change).toFixed(2)}%
+      </td>
+      <td className="py-2 px-3 text-xs font-bold tabular-nums" style={{ color: TEXT1 }}>
+        {price.toFixed(2)}
+      </td>
+      <td className="py-2 px-3 text-right">
+        <div className="text-xs font-bold" style={{ color: TEXT1 }}>{name}</div>
+        <div className="text-[10px]" style={{ color: TEXT3 }}>{code}</div>
+      </td>
+    </tr>
+  );
+}
 
 export default function HomePage() {
   const { settings } = useSettings();
-  const [stocksData, setStocksData] = useState(initialStocks);
+  const gulf   = useLiveData(GULF, 1100);
+  const global = useLiveData(GLOBAL, 1400);
+  const crypto = useLiveData(CRYPTO_BASE, 900);
+  const stocks = useLiveData(UAE_STOCKS, 1300);
 
-  useEffect(() => {
-    const id = setInterval(() => {
-      setStocksData(prev => prev.map(s => {
-        const delta = (Math.random() - 0.49) * 0.03;
-        const newPrice = Math.max(0.01, s.price + delta);
-        const newChange = s.change + (Math.random() - 0.49) * 0.02;
-        return { ...s, price: newPrice, change: newChange, up: newChange >= 0 };
-      }));
-    }, 1000);
-    return () => clearInterval(id);
-  }, []);
+  const [now, setNow] = useState(new Date());
+  useEffect(() => { const id = setInterval(() => setNow(new Date()), 1000); return () => clearInterval(id); }, []);
 
-  const newsMessages = [
-    {
-      title: '🔔 لا تضيع الوقت💰💰 في الانتظار ✅💎والتفكير',
-      content: `مالوقت بين يديك من يديك بقيد
-استثمر ما توفر تحت 🔥🔥🔥🔥🔥🔥
-يبك اليوم لديك فالصمود للاستثمار به بينما تقدر ونتظر قد يأتي وقت قراراتك ولم يعد لديك المال للدخول معنا لو قد تضيع بك فرصه او يحدث لك أمر طارئ وتريد الكثير من المال وصاحبتك لابيقي. تنبيه الدبارات... ستندم كثيراً لأنك لم تحاول ان تستثمر ملفاتك بالشكل المطلوب
-
-وكلما تقدمت معنا
-ستحصل على أفضل
-مما كان معك.
-
-رسال للمختص لتقصي عليك تاتي
-🔥🔥🔥🔥🔥🔥🔥
-
-اذا كنت مدرك القيمة الوقت هلن تسمح للناس ان يقلبو اعذارك ومعقدات العروض التي بين يديك التي عرضت بنتظرها بقارع الحبر 🔵🔵🟢🔵💰💰💥💥🟢💎🔵🔵💰💰💎🔵💎💎🟢💎🔵🔵
-↩️ ${settings.telegramLink}`,
-      time: '٣ رمضان ١٤٤٦ هـ'
-    },
-    {
-      title: '⚠️تنبيه ⚡🔥💸💰⭐',
-      content: `🔥 شباب المقاعد محدوده
-والكتاب سريع لتحقيق الأرباح
-يرجو عدم المقارنه فالنتائج ليس لصالحك بالتوفيق للجميع ⭐⭐⭐⭐⭐⭐⭐
-↩️ ${settings.telegramLink}`,
-      time: '٣ رمضان ١٤٤٦ هـ'
-    },
-  ];
+  const timeStr = now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const dateStr = now.toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: PAGE_BG }}>
-      {/* Hero Section */}
-      <section className="py-10 text-center" style={{ backgroundColor: HERO_BG }}>
-        <div className="max-w-4xl mx-auto px-4">
-          {/* Logo */}
-          <div className="flex justify-center mb-4">
-            <div
-              className="w-16 h-16 rounded-2xl flex items-center justify-center text-3xl"
-              style={{
-                background: 'linear-gradient(135deg, #d4af37, #a07820)',
-                boxShadow: '0 0 30px rgba(212,175,55,0.3)',
-              }}
-            >
-              📈
-            </div>
+    <div dir="rtl" className="min-h-screen" style={{ backgroundColor: PAGE_BG, fontFamily: 'sans-serif' }}>
+
+      {/* ══ LIVE MARKET STATUS BAR ══ */}
+      <div className="px-3 py-2 flex items-center justify-between text-[11px]"
+        style={{ backgroundColor: '#010710', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+        <span style={{ color: TEXT3 }}>{dateStr}</span>
+        <div className="flex items-center gap-2">
+          <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ backgroundColor: GREEN }}/>
+          <span style={{ color: GREEN }}>السوق مفتوح</span>
+          <span style={{ color: TEXT3 }}>|</span>
+          <span style={{ color: TEXT2 }} className="tabular-nums">{timeStr}</span>
+        </div>
+      </div>
+
+      {/* ══ HERO ══ */}
+      <section className="px-4 pt-6 pb-5 text-center relative overflow-hidden"
+        style={{ background: 'linear-gradient(180deg,#050e22 0%,#020912 100%)' }}>
+        <div className="absolute inset-0 pointer-events-none"
+          style={{ backgroundImage: 'radial-gradient(ellipse 80% 50% at 50% 0%,rgba(0,217,126,0.08) 0%,transparent 70%)' }}/>
+        <div className="relative max-w-2xl mx-auto">
+          {/* Badge */}
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] mb-4"
+            style={{ backgroundColor: `${GREEN}15`, border: `1px solid ${GREEN}30`, color: GREEN }}>
+            <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ backgroundColor: GREEN }}/>
+            منصة استثمار موثوقة · مرخّصة من DIFC دبي
           </div>
 
-          {/* Status Badge */}
-          <div
-            className="inline-flex items-center gap-2 px-4 py-1 rounded-full text-xs mb-5"
-            style={{ backgroundColor: `${GREEN}18`, color: GREEN, border: `1px solid ${GREEN}30` }}
-          >
-            <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ backgroundColor: GREEN }}></span>
-            متاح
-          </div>
-
-          {/* Title Marquee */}
-          <div className="shimmer-text text-xs mb-3 overflow-hidden">
-            <div className="whitespace-nowrap">
-              +، أسهم DIFC دبـــي SHARES +، المالي +،للاستثمار +، DUBAI +، أسهم DIFC دبـــي SHARES +، المالي +،للاستثمار +، DUBAI
-            </div>
-          </div>
-
-          {/* Main Title */}
-          <h1 className="text-xl md:text-2xl font-black mb-2" style={{ color: TEXT_PRIMARY }}>
-            (( شـــركة سوق دبـــي DFM للاستثـــمار))
+          <h1 className="text-2xl font-black mb-1" style={{ color: TEXT1 }}>
+            شركة سوق دبي للاستثمار
           </h1>
-          <p className="text-xs mb-4" style={{ color: TEXT_MUTED }}>تعد من أفضل الشركات بـ الشرق الأوسط</p>
+          <p className="text-sm mb-1 font-bold" style={{ color: GOLD }}>Dubai Financial Market — DFM</p>
+          <p className="text-xs mb-5" style={{ color: TEXT2 }}>
+            استثمر في الأسواق الخليجية والعالمية · أرباح يومية مضمونة · سحب فوري
+          </p>
 
-          {/* Daily Profits */}
-          <div className="flex items-center justify-center gap-2 mb-2">
-            <span className="font-bold text-sm" style={{ color: GREEN }}>أرباح يوميه مضمونه</span>
-            <span>🇦🇪 🇸🇦 🇰🇼 🇶🇦</span>
-          </div>
-          <p className="text-xs mb-8" style={{ color: TEXT_MUTED }}>إستثمار خليجي وعربي</p>
-
-          {/* Market Indices */}
-          <div className="grid grid-cols-3 gap-4 max-w-2xl mx-auto mb-8">
-            {marketIndices.map((index) => (
-              <div key={index.name} className="text-center">
-                <div className="text-lg md:text-xl font-bold" style={{ color: TEXT_PRIMARY }}>{index.value}</div>
-                <div className="text-xs" style={{ color: index.up ? GREEN : '#ff4455' }}>
-                  {index.up ? '▲' : '▼'} {index.change}
+          {/* Live mini-indices — 3 key */}
+          <div className="grid grid-cols-3 gap-2 max-w-xs mx-auto mb-5">
+            {gulf.slice(0,3).map(m => (
+              <div key={m.code} className="rounded-xl p-2 text-center"
+                style={{ backgroundColor: CARD_BG, border: `1px solid ${CARD_BD}` }}>
+                <div className="text-[10px] font-bold" style={{ color: GOLD }}>{m.code}</div>
+                <div className="text-sm font-black tabular-nums" style={{ color: TEXT1 }}>
+                  {m.price.toLocaleString('en-US',{maximumFractionDigits:0})}
                 </div>
-                <div className="text-[11px]" style={{ color: TEXT_FAINT }}>{index.label}</div>
+                <div className="text-[10px] font-bold" style={{ color: m.change>=0?GREEN:RED }}>
+                  {m.change>=0?'▲':'▼'} {Math.abs(m.change).toFixed(2)}%
+                </div>
               </div>
             ))}
           </div>
 
-          {/* CTA Text */}
-          <p className="text-xs mb-5" style={{ color: TEXT_MUTED }}>استثمر في أسواق الخليج واحصل على أرباح يومية مضمونة</p>
-
-          {/* CTA Buttons */}
-          <div className="flex flex-col sm:flex-row gap-3 justify-center max-w-xl mx-auto mb-8">
-            <Link
-              to="/subscribe"
-              className="flex-1 py-3 px-6 rounded-lg font-bold text-base transition-colors flex items-center justify-center gap-2"
-              style={{ backgroundColor: GREEN, color: '#fff' }}
-            >
-              ابدا الاستثمار 📈
-            </Link>
-            <Link
-              to="/packages"
-              className="py-3 px-6 rounded-lg font-medium transition-colors"
-              style={{ backgroundColor: 'rgba(93,184,234,0.1)', color: ACCENT, border: `1px solid rgba(93,184,234,0.2)` }}
-            >
+          {/* CTA */}
+          <div className="flex gap-2 justify-center mb-6">
+            <Link to="/packages"
+              className="px-5 py-2.5 rounded-xl font-bold text-sm"
+              style={{ backgroundColor: `${ACCENT}18`, color: ACCENT, border: `1px solid ${ACCENT}30` }}>
               الباقات
+            </Link>
+            <Link to="/subscribe"
+              className="px-6 py-2.5 rounded-xl font-black text-sm flex items-center gap-1.5"
+              style={{ backgroundColor: GREEN, color: '#020912', boxShadow: `0 4px 20px ${GREEN}50` }}>
+              <Zap size={14}/> ابدأ الاستثمار
             </Link>
           </div>
 
           {/* Stats */}
-          <div
-            className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-3xl mx-auto rounded-xl p-5"
-            style={{ backgroundColor: CARD_BG, border: `1px solid ${CARD_BORDER}` }}
-          >
-            {statsData.map((stat, i) => (
-              <div key={i} className="text-center">
-                <div className="text-xl md:text-2xl font-bold" style={{ color: TEXT_PRIMARY }}>{stat.value}</div>
-                <div className="text-xs shimmer-text">{stat.label}</div>
-                {stat.sublabel && <div className="text-[10px]" style={{ color: TEXT_FAINT }}>{stat.sublabel}</div>}
+          <div className="grid grid-cols-4 gap-2">
+            {[
+              { v:'+15,800', l:'مستثمر نشط' },
+              { v:'8+',      l:'سنوات خبرة'  },
+              { v:'99.8%',   l:'نسبة النجاح' },
+              { v:'60 يوم',  l:'ضمان استرداد'},
+            ].map((s,i)=>(
+              <div key={i} className="rounded-xl p-2.5 text-center"
+                style={{ backgroundColor: CARD_BG, border:`1px solid ${CARD_BD}` }}>
+                <div className="text-sm font-black" style={{ color: TEXT1 }}>{s.v}</div>
+                <div className="text-[9px]" style={{ color: TEXT3 }}>{s.l}</div>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* News Section */}
-      <section className="py-6 px-4" style={{ backgroundColor: PAGE_BG }}>
-        <div className="max-w-4xl mx-auto">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-2" style={{ color: TEXT_FAINT }}>
-              <MessageCircle size={15} />
-            </div>
-            <h2 className="font-bold text-sm flex items-center gap-2" style={{ color: TEXT_PRIMARY }}>
-              آخر الأخبار والعروض
-              <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: GREEN }}></span>
-            </h2>
-          </div>
+      {/* ══ GULF INDICES ══ */}
+      <section className="px-3 py-4" style={{ backgroundColor: PANEL_BG }}>
+        <SectionHeader title="الأسواق الخليجية والعربية" icon="🌍" live />
+        <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-9 gap-2">
+          {gulf.map(m => (
+            <Chip key={m.code} code={m.code} flag={m.flag} label={m.label} price={m.price} change={m.change} />
+          ))}
+        </div>
+      </section>
 
-          {newsMessages.map((msg, i) => (
-            <div
-              key={i}
-              className="rounded-xl p-5 mb-3 text-right"
-              style={{ backgroundColor: CARD_BG, border: `1px solid ${CARD_BORDER}` }}
-            >
-              <div className="flex items-start justify-end gap-2 mb-2">
-                <h3 className="font-bold text-sm" style={{ color: TEXT_PRIMARY }}>{msg.title}</h3>
-                <span style={{ color: TEXT_FAINT }}>🔒</span>
-              </div>
-              <div className="text-xs leading-relaxed whitespace-pre-line" style={{ color: TEXT_MUTED }}>
-                {msg.content}
-              </div>
-              <div className="text-[10px] mt-2 flex items-center justify-end gap-1" style={{ color: TEXT_FAINT }}>
-                <span>👁 {msg.time}</span>
-              </div>
+      {/* ══ GLOBAL INDICES ══ */}
+      <section className="px-3 py-4" style={{ backgroundColor: PAGE_BG }}>
+        <SectionHeader title="المؤشرات العالمية" icon="🌐" live />
+        <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
+          {global.map(m => (
+            <Chip key={m.code} code={m.code} flag={m.flag} label={m.label} price={m.price} change={m.change} decimals={0} />
+          ))}
+        </div>
+      </section>
+
+      {/* ══ CRYPTO ══ */}
+      <section className="px-3 py-4" style={{ backgroundColor: PANEL_BG }}>
+        <div className="flex items-center justify-between mb-3">
+          <Link to="/markets" className="text-xs font-bold flex items-center gap-1" style={{ color: ACCENT }}>
+            <ExternalLink size={11}/> الكل
+          </Link>
+          <div className="flex items-center gap-2">
+            <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ backgroundColor: GOLD }}/>
+            <span className="text-sm font-black" style={{ color: TEXT1 }}>💎 العملات الرقمية</span>
+          </div>
+        </div>
+        <div className="rounded-2xl overflow-hidden" style={{ backgroundColor: CARD_BG, border: `1px solid ${CARD_BD}` }}>
+          {/* Table header */}
+          <div className="flex items-center justify-between py-2 px-3"
+            style={{ backgroundColor: 'rgba(212,175,55,0.06)', borderBottom: `1px solid ${CARD_BD}` }}>
+            <span className="text-[10px] font-bold" style={{ color: ACCENT, minWidth: 72 }}>التغير 24h</span>
+            <span className="text-[10px] font-bold" style={{ color: ACCENT }}>السعر (USD)</span>
+            <span className="text-[10px] font-bold" style={{ color: ACCENT }}>العملة</span>
+          </div>
+          {crypto.map((c, i) => (
+            <CryptoRow key={c.code} code={c.code} name={c.name} color={c.color} price={c.price} change={c.change} rank={i + 1} />
+          ))}
+        </div>
+        <p className="text-center text-[10px] mt-2" style={{ color: TEXT3 }}>
+          {crypto.length} عملة رقمية • تحديث تلقائي كل ثانية
+        </p>
+      </section>
+
+      {/* ══ UAE STOCKS TABLE ══ */}
+      <section className="px-3 py-4" style={{ backgroundColor: PAGE_BG }}>
+        <div className="flex items-center justify-between mb-3">
+          <Link to="/markets" className="text-xs font-bold flex items-center gap-1" style={{ color: ACCENT }}>
+            <ExternalLink size={11}/> عرض الكل
+          </Link>
+          <div className="flex items-center gap-2">
+            <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ backgroundColor: GREEN }}/>
+            <span className="text-sm font-black" style={{ color: TEXT1 }}>🇦🇪 أسهم دبي وأبوظبي</span>
+          </div>
+        </div>
+        <div className="rounded-2xl overflow-hidden" style={{ backgroundColor: CARD_BG, border: `1px solid ${CARD_BD}` }}>
+          <table className="w-full">
+            <thead>
+              <tr style={{ backgroundColor: 'rgba(58,159,216,0.06)', borderBottom: `1px solid ${CARD_BD}` }}>
+                {['الحجم','التغير%','السعر','الشركة'].map(h=>(
+                  <th key={h} className="py-2 px-3 text-[11px] text-right font-medium" style={{ color: ACCENT }}>{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {stocks.map(s => <StockRow key={s.code} name={s.name} code={s.code} price={s.price} change={s.change} vol={s.vol} />)}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* ══ WHY INVEST ══ */}
+      <section className="px-3 py-5" style={{ backgroundColor: PANEL_BG }}>
+        <SectionHeader title="لماذا تستثمر معنا؟" icon="🏆" />
+        <div className="grid grid-cols-2 gap-3">
+          {[
+            { icon:<TrendingUp size={20} style={{color:GREEN}}/>,  title:'أرباح يومية مضمونة',   desc:'عوائد يومية ثابتة من محافظنا الخليجية' },
+            { icon:<Shield size={20} style={{color:ACCENT}}/>,     title:'حماية 100% لرأس المال', desc:'أموالك مضمونة طوال فترة الاستثمار'     },
+            { icon:<Wallet size={20} style={{color:GREEN}}/>,      title:'سحب يومي فوري',         desc:'احصل على أرباحك في أي وقت تريده'       },
+            { icon:<BarChart2 size={20} style={{color:GOLD}}/>,    title:'تقارير يومية مفصّلة',   desc:'تابع محفظتك لحظة بلحظة'                },
+            { icon:<Globe size={20} style={{color:ACCENT}}/>,      title:'خدمة خليجية شاملة',     desc:'باقات للإمارات والسعودية والكويت وقطر'  },
+            { icon:<Star size={20} style={{color:GOLD}}/>,         title:'+15,800 مستثمر نشط',    desc:'منصة موثوقة يعتمد عليها آلاف المستثمرين'},
+          ].map((w,i)=>(
+            <div key={i} className="rounded-xl p-3" style={{ backgroundColor: CARD_BG, border:`1px solid ${CARD_BD}` }}>
+              <div className="mb-2">{w.icon}</div>
+              <div className="text-xs font-black mb-1" style={{ color: TEXT1 }}>{w.title}</div>
+              <div className="text-[10px]" style={{ color: TEXT3 }}>{w.desc}</div>
             </div>
           ))}
-
-          {/* Business Packages Preview */}
-          <div
-            className="rounded-xl p-5 mb-3 text-right"
-            style={{ backgroundColor: CARD_BG, border: `1px solid ${CARD_BORDER}` }}
-          >
-            <div className="flex items-start justify-end gap-2 mb-3">
-              <h3 className="font-bold text-sm" style={{ color: TEXT_PRIMARY }}>
-                🏢 سنعرض لكم باقات فئات رجال الاعمال الممتازه في دوله الامارات 🇦🇪
-              </h3>
-            </div>
-            <div className="text-xs leading-relaxed space-y-1.5" style={{ color: TEXT_MUTED }}>
-              <p>🔵 عروض فئات رجال الاعمال في دوله الامارات</p>
-              <p>تدفع رأس مال 5000 درهم 💵💵💵💵💵</p>
-              <p>الارباح اليوميه 3000 درهم</p>
-              <p className="shimmer-text">💵 تدفع رأس مال 10,000 درهم</p>
-              <p style={{ color: TEXT_MUTED }}>الارباح اليوميه 6000 درهم</p>
-              <p className="shimmer-text">💵 تدفع رأس مال 20,000 درهم</p>
-              <p style={{ color: TEXT_MUTED }}>الارباح اليوميه 12,000 درهم 💵💵💵💵</p>
-              <p className="shimmer-text">💵 تدفع رأس مال 30,000 درهم</p>
-              <p style={{ color: TEXT_MUTED }}>الارباح اليوميه 17,000 درهم 💵💵💵</p>
-            </div>
-          </div>
         </div>
       </section>
 
-      {/* ─── Full Gulf Markets Section ─── */}
-      <section className="py-6 px-4" style={{ backgroundColor: SECTION_ALT }}>
-        <div className="max-w-5xl mx-auto">
-          {/* Header */}
-          <div className="flex items-center justify-between mb-4">
-            <Link to="/markets" className="flex items-center gap-1 text-xs font-bold" style={{ color: ACCENT }}>
-              <ExternalLink size={12} /> عرض التفاصيل الكاملة
-            </Link>
-            <h2 className="font-black text-base flex items-center gap-2" style={{ color: TEXT_PRIMARY }}>
-              <span className="w-2 h-2 rounded-full animate-pulse" style={{ backgroundColor: GREEN }}></span>
-              شاشات الأسواق الخليجية والعربية — بث مباشر
-            </h2>
+      {/* ══ INVESTMENT FEATURES CHECKLIST ══ */}
+      <section className="px-3 py-4" style={{ backgroundColor: PAGE_BG }}>
+        <div className="rounded-2xl p-4" style={{ backgroundColor: CARD_BG, border: `1px solid ${CARD_BD}` }}>
+          <div className="text-sm font-black mb-3 text-right" style={{ color: TEXT1 }}>
+            ✅ مميزات باقاتنا الاستثمارية
           </div>
-
-          {/* All 9 Indices Grid */}
-          <div className="grid grid-cols-3 md:grid-cols-5 lg:grid-cols-9 gap-2 mb-4">
+          <div className="grid grid-cols-2 gap-2">
             {[
-              { name: 'DFM',   label: 'دبي',     value: stocksData[0]?.price ? 4385 + stocksData[0].change * 10 : 4385.65, change: 1.21, flag: '🇦🇪' },
-              { name: 'ADX',   label: 'أبوظبي',  value: 9712.10, change: 0.91, flag: '🇦🇪' },
-              { name: 'TASI',  label: 'تداول',   value: 11842.30, change: 1.26, flag: '🇸🇦' },
-              { name: 'KSE',   label: 'الكويت',  value: 7656.20, change: 1.50, flag: '🇰🇼' },
-              { name: 'QSE',   label: 'قطر',     value: 10234.40, change: -0.44, flag: '🇶🇦' },
-              { name: 'MSM',   label: 'مسقط',    value: 4123.70, change: 0.70, flag: '🇴🇲' },
-              { name: 'BAH',   label: 'البحرين', value: 1945.30, change: 0.32, flag: '🇧🇭' },
-              { name: 'EGX30', label: 'مصر',     value: 26580.10, change: 0.65, flag: '🇪🇬' },
-              { name: 'ASE',   label: 'الأردن',  value: 2345.80, change: -0.21, flag: '🇯🇴' },
-            ].map(idx => (
-              <div key={idx.name} className="rounded-xl p-2 text-center" style={{ backgroundColor: CARD_BG, border: `1px solid ${CARD_BORDER}` }}>
-                <div className="text-sm mb-0.5">{idx.flag}</div>
-                <div className="font-black text-[10px]" style={{ color: GOLD }}>{idx.name}</div>
-                <div className="text-[11px] font-bold tabular-nums" style={{ color: TEXT_PRIMARY }}>
-                  {idx.value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                </div>
-                <div className="text-[10px]" style={{ color: idx.change >= 0 ? GREEN : '#ff4455' }}>
-                  {idx.change >= 0 ? '▲' : '▼'} {Math.abs(idx.change).toFixed(2)}%
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Main Stock Table (UAE) */}
-          <div className="flex items-center justify-between mb-2">
-            <span className="flex items-center gap-1.5 text-[11px]" style={{ color: TEXT_FAINT }}>
-              <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: GREEN }}></span>
-              تحديث فوري
-            </span>
-            <h3 className="text-sm font-black" style={{ color: TEXT_PRIMARY }}>🇦🇪 سوق دبي وأبوظبي — أبرز الأسهم</h3>
-          </div>
-          <div className="rounded-2xl overflow-hidden mb-4" style={{ border: `1px solid ${CARD_BORDER}` }}>
-            <table className="w-full text-xs">
-              <thead>
-                <tr style={{ backgroundColor: TABLE_HEADER_BG, borderBottom: `1px solid ${CARD_BORDER}` }}>
-                  <th className="py-2 px-3 text-left font-medium" style={{ color: ACCENT }}>الحجم</th>
-                  <th className="py-2 px-3 text-left font-medium" style={{ color: ACCENT }}>التغير%</th>
-                  <th className="py-2 px-3 text-left font-medium" style={{ color: ACCENT }}>السعر</th>
-                  <th className="py-2 px-3 text-right font-medium" style={{ color: ACCENT }}>الشركة</th>
-                </tr>
-              </thead>
-              <tbody style={{ backgroundColor: CARD_BG }}>
-                {stocksData.map((stock, i) => (
-                  <tr key={i} style={{ borderBottom: `1px solid ${TABLE_ROW_BORDER}` }}>
-                    <td className="py-2.5 px-3 text-left" style={{ color: TEXT_FAINT }}>{stock.volume}</td>
-                    <td className="py-2.5 px-3 text-left">
-                      <span style={{ color: stock.up ? GREEN : '#ff4455' }}>
-                        {stock.up ? '▲' : '▼'} {Math.abs(stock.change).toFixed(2)}%
-                      </span>
-                    </td>
-                    <td className="py-2.5 px-3 text-left">
-                      <span className="font-bold" style={{ color: stock.up ? GREEN : '#ff4455' }}>
-                        {stock.price.toFixed(2)}
-                      </span>
-                    </td>
-                    <td className="py-2.5 px-3 text-right">
-                      <div className="font-medium" style={{ color: TEXT_PRIMARY }}>{stock.name}</div>
-                      <div className="text-[10px]" style={{ color: TEXT_FAINT }}>{stock.code}</div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          {/* Saudi + Kuwait side by side */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-            {[
-              {
-                flag: '🇸🇦', title: 'السعودية — تداول TASI', idx: 'TASI 11,842.30',
-                stocks: [
-                  { name: 'أرامكو',    code: 'ARAMCO', price: 32.45, change: 0.85 },
-                  { name: 'الراجحي',   code: 'RAJHI',  price: 84.20, change: 2.15 },
-                  { name: 'الاتصالات', code: 'STC',    price: 38.60, change: -1.10 },
-                  { name: 'الأهلي',    code: 'SNB',    price: 42.15, change: 1.40 },
-                  { name: 'سابك',      code: 'SABIC',  price: 78.90, change: -0.45 },
-                ]
-              },
-              {
-                flag: '🇰🇼', title: 'الكويت — KSE', idx: 'KSE 7,656.20',
-                stocks: [
-                  { name: 'NBK',     code: 'NBK',  price: 1.05, change: 0.95 },
-                  { name: 'KFH',     code: 'KFH',  price: 0.82, change: 1.20 },
-                  { name: 'زين',     code: 'ZAIN', price: 0.51, change: -0.75 },
-                  { name: 'أجيليتي', code: 'AGLT', price: 0.64, change: 2.45 },
-                  { name: 'بنك الخليج', code: 'GBK', price: 0.37, change: 0.55 },
-                ]
-              },
-            ].map((market, mi) => (
-              <div key={mi} className="rounded-2xl overflow-hidden" style={{ border: `1px solid ${CARD_BORDER}` }}>
-                <div className="px-3 py-2 flex justify-between items-center" style={{ backgroundColor: TABLE_HEADER_BG }}>
-                  <span className="text-[10px] font-bold" style={{ color: GREEN }}>{market.idx}</span>
-                  <span className="text-xs font-black" style={{ color: TEXT_PRIMARY }}>{market.flag} {market.title}</span>
-                </div>
-                <table className="w-full text-xs" style={{ backgroundColor: CARD_BG }}>
-                  <tbody>
-                    {market.stocks.map((s, si) => (
-                      <tr key={si} style={{ borderBottom: `1px solid ${TABLE_ROW_BORDER}` }}>
-                        <td className="py-2 px-3 text-left" style={{ color: s.change >= 0 ? GREEN : '#ff4455' }}>
-                          {s.change >= 0 ? '▲' : '▼'} {Math.abs(s.change).toFixed(2)}%
-                        </td>
-                        <td className="py-2 px-3 text-left font-bold tabular-nums" style={{ color: s.change >= 0 ? GREEN : '#ff4455' }}>
-                          {s.price.toFixed(2)}
-                        </td>
-                        <td className="py-2 px-3 text-right" style={{ color: TEXT_PRIMARY }}>{s.name}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            ))}
-          </div>
-
-          {/* Qatar + Oman + Bahrain row */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
-            {[
-              {
-                flag: '🇶🇦', title: 'قطر QSE',
-                stocks: [
-                  { name: 'QNB', code: 'QNB', price: 15.60, change: -0.80 },
-                  { name: 'الريان', code: 'RAYAN', price: 2.45, change: 1.15 },
-                  { name: 'صناعات قطر', code: 'IQCD', price: 12.80, change: -0.35 },
-                ]
-              },
-              {
-                flag: '🇴🇲', title: 'عُمان MSM',
-                stocks: [
-                  { name: 'بنك مسقط', code: 'BKMB', price: 0.270, change: 0.75 },
-                  { name: 'عمانتل', code: 'OTEL', price: 1.050, change: 1.10 },
-                  { name: 'بنك ظفار', code: 'BKDB', price: 0.170, change: 0.30 },
-                ]
-              },
-              {
-                flag: '🇧🇭', title: 'البحرين BAH',
-                stocks: [
-                  { name: 'الأهلي المتحد', code: 'AUB', price: 0.850, change: 0.45 },
-                  { name: 'بتلكو', code: 'BTEL', price: 0.520, change: -0.20 },
-                  { name: 'NBB', code: 'NBB', price: 0.710, change: 0.60 },
-                ]
-              },
-            ].map((market, mi) => (
-              <div key={mi} className="rounded-2xl overflow-hidden" style={{ border: `1px solid ${CARD_BORDER}` }}>
-                <div className="px-3 py-2 text-right" style={{ backgroundColor: TABLE_HEADER_BG }}>
-                  <span className="text-xs font-black" style={{ color: TEXT_PRIMARY }}>{market.flag} {market.title}</span>
-                </div>
-                <table className="w-full text-xs" style={{ backgroundColor: CARD_BG }}>
-                  <tbody>
-                    {market.stocks.map((s, si) => (
-                      <tr key={si} style={{ borderBottom: `1px solid ${TABLE_ROW_BORDER}` }}>
-                        <td className="py-2 px-2 text-left" style={{ color: s.change >= 0 ? GREEN : '#ff4455' }}>
-                          {s.change >= 0 ? '▲' : '▼'}{Math.abs(s.change).toFixed(2)}%
-                        </td>
-                        <td className="py-2 px-2 text-left font-bold tabular-nums text-[11px]" style={{ color: s.change >= 0 ? GREEN : '#ff4455' }}>
-                          {s.price.toFixed(3)}
-                        </td>
-                        <td className="py-2 px-2 text-right text-[11px]" style={{ color: TEXT_PRIMARY }}>{s.name}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            ))}
-          </div>
-
-          {/* Egypt + Jordan */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {[
-              {
-                flag: '🇪🇬', title: 'مصر EGX30',
-                stocks: [
-                  { name: 'البنك التجاري الدولي', code: 'CIB',    price: 72.50, change: 1.20 },
-                  { name: 'موبايل للاستثمارات',  code: 'MOBINIL', price: 12.30, change: -0.50 },
-                  { name: 'أوراسكوم للإنشاء',    code: 'OCDI',    price: 45.80, change: 2.10 },
-                ]
-              },
-              {
-                flag: '🇯🇴', title: 'الأردن ASE',
-                stocks: [
-                  { name: 'الأردني الكويتي', code: 'JKB',  price: 1.440, change: 0.35 },
-                  { name: 'بنك الإسكان',    code: 'HBHO', price: 1.100, change: -0.15 },
-                  { name: 'اتصالات الأردن', code: 'JTLP', price: 0.870, change: 0.20 },
-                ]
-              },
-            ].map((market, mi) => (
-              <div key={mi} className="rounded-2xl overflow-hidden" style={{ border: `1px solid ${CARD_BORDER}` }}>
-                <div className="px-3 py-2 text-right" style={{ backgroundColor: TABLE_HEADER_BG }}>
-                  <span className="text-xs font-black" style={{ color: TEXT_PRIMARY }}>{market.flag} {market.title}</span>
-                </div>
-                <table className="w-full text-xs" style={{ backgroundColor: CARD_BG }}>
-                  <tbody>
-                    {market.stocks.map((s, si) => (
-                      <tr key={si} style={{ borderBottom: `1px solid ${TABLE_ROW_BORDER}` }}>
-                        <td className="py-2 px-3 text-left" style={{ color: s.change >= 0 ? GREEN : '#ff4455' }}>
-                          {s.change >= 0 ? '▲' : '▼'} {Math.abs(s.change).toFixed(2)}%
-                        </td>
-                        <td className="py-2 px-3 text-left font-bold tabular-nums" style={{ color: s.change >= 0 ? GREEN : '#ff4455' }}>
-                          {s.price.toFixed(2)}
-                        </td>
-                        <td className="py-2 px-3 text-right" style={{ color: TEXT_PRIMARY }}>{s.name}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            ))}
-          </div>
-
-          <div className="flex items-center justify-between mt-3 text-[10px]" style={{ color: TEXT_FAINT }}>
-            <Link to="/markets" className="font-bold" style={{ color: ACCENT }}>← عرض جميع الأسهم التفصيلية</Link>
-            <span className="flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ backgroundColor: GREEN }}></span>
-              بيانات تتحدث كل ثانية
-            </span>
-          </div>
-        </div>
-      </section>
-
-      {/* Why Choose Us Section */}
-      <section className="py-8 px-4" style={{ backgroundColor: PAGE_BG }}>
-        <div className="max-w-4xl mx-auto">
-          <h2 className="font-bold text-sm text-right mb-5" style={{ color: TEXT_PRIMARY }}>لماذا تختار أسهم دبي؟</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {whyChooseUs.map((item, i) => (
-              <div
-                key={i}
-                className="rounded-xl p-5 text-right"
-                style={{ backgroundColor: CARD_BG, border: `1px solid ${CARD_BORDER}` }}
-              >
-                <div className="flex items-start justify-end gap-3">
-                  <div>
-                    <h3 className="font-bold text-sm mb-1" style={{ color: TEXT_PRIMARY }}>{item.title}</h3>
-                    <p className="text-xs" style={{ color: TEXT_MUTED }}>{item.desc}</p>
-                  </div>
-                  <div
-                    className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
-                    style={{ backgroundColor: 'rgba(93,184,234,0.08)', border: `1px solid rgba(93,184,234,0.15)` }}
-                  >
-                    {item.icon}
-                  </div>
-                </div>
+              'أرباح يومية مضمونة','دعم فني 24/7',
+              'سحب الأرباح يومياً','مدة 60 يوم',
+              'ضمان استرداد رأس المال','تقارير يومية',
+              'استثمار آمن 100%','متاح لجميع الدول',
+            ].map(f=>(
+              <div key={f} className="flex items-center justify-end gap-1.5">
+                <span className="text-[11px]" style={{ color: TEXT2 }}>{f}</span>
+                <CheckCircle size={12} style={{ color: GREEN, flexShrink:0 }} />
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Investment Packages Preview */}
-      <section className="py-8 px-4" style={{ backgroundColor: SECTION_ALT }}>
-        <div className="max-w-4xl mx-auto">
-          <h2 className="font-bold text-sm text-right mb-5" style={{ color: TEXT_PRIMARY }}>الباقات الاستثمارية</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {/* UAE Package */}
-            <div
-              className="rounded-xl p-5"
-              style={{ backgroundColor: CARD_BG, border: `1px solid ${CARD_BORDER}` }}
-            >
-              <div className="flex items-center justify-end gap-3 mb-4">
-                <div>
-                  <h3 className="font-bold text-sm" style={{ color: TEXT_PRIMARY }}>الإمارات</h3>
-                </div>
-                <span className="text-2xl">🇦🇪</span>
-              </div>
-              <div className="flex justify-between items-center mb-4 text-right">
-                <div>
-                  <span className="text-[10px]" style={{ color: TEXT_FAINT }}>الربح اليومي</span>
-                  <div className="text-2xl font-bold" style={{ color: GREEN }}>AED 1,650</div>
-                </div>
-                <div>
-                  <span className="text-[10px]" style={{ color: TEXT_FAINT }}>رأس المال</span>
-                  <div className="text-lg font-bold" style={{ color: TEXT_PRIMARY }}>AED 5,000</div>
-                </div>
-              </div>
-              <Link
-                to="/subscribe"
-                className="block w-full py-2.5 rounded-lg font-bold text-center text-sm"
-                style={{ backgroundColor: GREEN, color: '#fff' }}
-              >
-                اشترك الآن ←
+      {/* ══ CTA BANNER ══ */}
+      <section className="px-3 py-5">
+        <div className="rounded-2xl p-5 text-center relative overflow-hidden"
+          style={{ background: `linear-gradient(135deg, ${GREEN}18 0%, ${ACCENT}18 100%)`, border:`1px solid ${GREEN}30` }}>
+          <div className="absolute inset-0 pointer-events-none"
+            style={{ backgroundImage:`radial-gradient(ellipse 60% 60% at 50% 0%, ${GREEN}10, transparent)` }}/>
+          <div className="relative">
+            <div className="text-3xl mb-2">💼</div>
+            <h2 className="text-base font-black mb-1" style={{ color: TEXT1 }}>ابدأ استثمارك اليوم</h2>
+            <p className="text-xs mb-4" style={{ color: TEXT2 }}>انضم لأكثر من 15,800 مستثمر وابدأ تحقيق أرباح يومية</p>
+            <div className="flex gap-3 justify-center">
+              <Link to="/subscribe"
+                className="px-6 py-3 rounded-xl font-black text-sm flex items-center gap-2"
+                style={{ backgroundColor: GREEN, color: '#020912', boxShadow:`0 6px 24px ${GREEN}40` }}>
+                <ArrowLeft size={14}/> اشترك الآن
               </Link>
-            </div>
-
-            {/* Kuwait Package */}
-            <div
-              className="rounded-xl p-5"
-              style={{ backgroundColor: CARD_BG, border: `1px solid ${CARD_BORDER}` }}
-            >
-              <div className="flex items-center justify-end gap-3 mb-4">
-                <div>
-                  <h3 className="font-bold text-sm" style={{ color: TEXT_PRIMARY }}>الكويت</h3>
-                </div>
-                <span className="text-2xl">🇰🇼</span>
-              </div>
-              <div className="flex justify-between items-center mb-4 text-right">
-                <div>
-                  <span className="text-[10px]" style={{ color: TEXT_FAINT }}>الربح اليومي</span>
-                  <div className="text-2xl font-bold" style={{ color: GREEN }}>KWD 210</div>
-                </div>
-                <div>
-                  <span className="text-[10px]" style={{ color: TEXT_FAINT }}>رأس المال</span>
-                  <div className="text-lg font-bold" style={{ color: TEXT_PRIMARY }}>KWD 575</div>
-                </div>
-              </div>
-              <Link
-                to="/subscribe"
-                className="block w-full py-2.5 rounded-lg font-bold text-center text-sm"
-                style={{ backgroundColor: GREEN, color: '#fff' }}
-              >
-                اشترك الآن ←
+              <Link to="/packages"
+                className="px-5 py-3 rounded-xl font-bold text-sm"
+                style={{ backgroundColor:`${ACCENT}15`, color: ACCENT, border:`1px solid ${ACCENT}30` }}>
+                الباقات
               </Link>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Testimonials */}
-      <section className="py-8 px-4" style={{ backgroundColor: PAGE_BG }}>
-        <div className="max-w-4xl mx-auto">
-          {testimonials.map((t, i) => (
-            <div
-              key={i}
-              className="py-5 text-right"
-              style={{ borderBottom: `1px solid ${CARD_BORDER}` }}
-            >
-              <div className="flex items-center justify-end gap-1 mb-2">
-                {[...Array(t.stars)].map((_, j) => (
-                  <Star key={j} size={14} style={{ color: GOLD, fill: GOLD }} />
-                ))}
-              </div>
-              <div className="flex items-center justify-end gap-3">
+      {/* ══ TESTIMONIALS ══ */}
+      <section className="px-3 pb-5" style={{ backgroundColor: PANEL_BG }}>
+        <SectionHeader title="آراء المستثمرين" icon="💬" />
+        <div className="space-y-3">
+          {[
+            { name:'محمد العمري',     flag:'🇦🇪', stars:5, text:'"بدأت بـ 5,000 درهم والآن أستلم 1,650 درهم يومياً. أفضل قرار في حياتي"' },
+            { name:'عبدالله الرشيد', flag:'🇸🇦', stars:5, text:'"الفريق محترف والأرباح تصل يومياً بدون تأخير. أنصح به بشدة"'           },
+            { name:'فاطمة المنصور',  flag:'🇰🇼', stars:5, text:'"أرباح منتظمة ودعم ممتاز. تجربة رائعة تستحق الثقة"'                   },
+          ].map((t,i)=>(
+            <div key={i} className="rounded-xl p-4 text-right"
+              style={{ backgroundColor: CARD_BG, border:`1px solid ${CARD_BD}` }}>
+              <div className="flex items-center justify-end gap-2 mb-2">
                 <div>
-                  <h4 className="font-bold text-sm" style={{ color: TEXT_PRIMARY }}>{t.name}</h4>
-                  <span className="text-xs" style={{ color: TEXT_FAINT }}>{t.country}</span>
-                </div>
-                <div
-                  className="w-9 h-9 rounded-full flex items-center justify-center text-lg"
-                  style={{ backgroundColor: CARD_BG, border: `1px solid ${CARD_BORDER}` }}
-                >
-                  {t.flag}
+                  <div className="text-xs font-bold" style={{ color: TEXT1 }}>{t.name} {t.flag}</div>
+                  <div className="text-[10px]" style={{ color: GOLD }}>{'★'.repeat(t.stars)}</div>
                 </div>
               </div>
-              <p className="text-xs mt-2" style={{ color: TEXT_MUTED }}>{t.text}</p>
+              <p className="text-xs leading-relaxed" style={{ color: TEXT2 }}>{t.text}</p>
             </div>
           ))}
         </div>
       </section>
 
-      {/* Final CTA */}
-      <section className="py-12 px-4 text-center" style={{ backgroundColor: HERO_BG }}>
-        <div className="max-w-2xl mx-auto">
-          <div
-            className="inline-flex items-center gap-2 px-4 py-1 rounded-full text-xs mb-5"
-            style={{ backgroundColor: `${GREEN}18`, color: GREEN, border: `1px solid ${GREEN}30` }}
-          >
-            <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ backgroundColor: GREEN }}></span>
-            انضم الآن
-          </div>
-          <h2 className="text-2xl font-black mb-3" style={{ color: TEXT_PRIMARY }}>انضم إلى +15,800 مستثمر</h2>
-          <p className="text-xs mb-5" style={{ color: TEXT_MUTED }}>أرباح يومية مضمونة من أسواق الخليج — مدة 60 يوماً</p>
-
-          <div className="grid grid-cols-2 gap-3 max-w-md mx-auto mb-7 text-xs" style={{ color: TEXT_MUTED }}>
-            {[
-              'أرباح يومية مضمونة',
-              'سحب فوري للأرباح',
-              'ضمان رأس المال 100%',
-              'دعم على مدار الساعة',
-            ].map((item) => (
-              <div key={item} className="flex items-center justify-end gap-1.5">
-                <span>{item}</span>
-                <CheckCircle size={14} style={{ color: GREEN }} />
-              </div>
-            ))}
-          </div>
-
-          <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <Link
-              to="/subscribe"
-              className="py-3 px-7 rounded-lg font-bold text-base transition-colors flex items-center justify-center gap-2"
-              style={{ backgroundColor: GREEN, color: '#fff' }}
-            >
-              <ArrowLeft size={16} />
-              اشترك الآن
-            </Link>
-            <Link
-              to="/contact"
-              className="py-3 px-7 rounded-lg font-medium transition-colors"
-              style={{ backgroundColor: CARD_BG, color: TEXT_MUTED, border: `1px solid ${CARD_BORDER}` }}
-            >
-              تواصل معنا
-            </Link>
-          </div>
-
-          <div className="flex items-center justify-center gap-5 mt-5 text-xs" style={{ color: TEXT_FAINT }}>
-            <a href={`https://wa.me/${settings.contactWhatsApp.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 hover:text-white">
-              <Phone size={13} />
-              {settings.contactWhatsApp}
-            </a>
-            <a href={settings.telegramLink} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 hover:text-white">
-              <MessageCircle size={13} />
-              {settings.telegramLink.replace('https://t.me/', '@')}
-            </a>
-          </div>
+      {/* ══ FOOTER LINKS ══ */}
+      <section className="px-3 py-4" style={{ backgroundColor: PAGE_BG, borderTop: `1px solid ${CARD_BD}` }}>
+        <div className="flex gap-3 justify-center">
+          <a href={settings.telegramLink} target="_blank" rel="noopener noreferrer"
+            className="flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm text-white"
+            style={{ backgroundColor: '#0088cc' }}>
+            <MessageCircle size={15}/> تيليجرام
+          </a>
+          <a href={`https://wa.me/${settings.contactWhatsApp.replace(/\D/g,'')}`}
+            target="_blank" rel="noopener noreferrer"
+            className="flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm text-white"
+            style={{ backgroundColor: GREEN }}>
+            <Phone size={15}/> واتساب
+          </a>
         </div>
       </section>
+
+    </div>
+  );
+}
+
+function SectionHeader({ title, icon, live = false }: { title: string; icon: string; live?: boolean }) {
+  return (
+    <div className="flex items-center justify-between mb-3">
+      {live && (
+        <div className="flex items-center gap-1 text-[10px]" style={{ color: TEXT3 }}>
+          <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ backgroundColor: GREEN }}/>
+          بث مباشر
+        </div>
+      )}
+      <div className="flex items-center gap-2 mr-auto">
+        <span className="text-sm font-black" style={{ color: TEXT1 }}>{title}</span>
+        <span>{icon}</span>
+      </div>
     </div>
   );
 }

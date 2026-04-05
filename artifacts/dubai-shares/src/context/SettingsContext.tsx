@@ -2,6 +2,7 @@ import { createContext, useContext, useState, ReactNode, useEffect } from 'react
 
 interface SiteSettings {
   telegramLink: string;
+  telegramGroupLink: string;
   telegramUsername: string;
   contactPhone: string;
   contactWhatsApp: string;
@@ -26,6 +27,7 @@ interface SettingsContextType {
 
 const defaults: SiteSettings = {
   telegramLink: 'https://t.me/BAMBE11',
+  telegramGroupLink: 'https://t.me/BAMBE11',
   telegramUsername: '@BAMBE11',
   contactPhone: '+971501234567',
   contactWhatsApp: '+971501234567',
