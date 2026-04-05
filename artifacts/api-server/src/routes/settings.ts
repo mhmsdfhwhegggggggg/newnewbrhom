@@ -1,54 +1,42 @@
 import { Router } from "express";
-import { pool } from "../lib/pgPool";
+import { db, settingsTable } from "@workspace/db";
+import { eq } from "drizzle-orm";
 
 const router = Router();
 
-async function getAllSettings(): Promise<Record<string, string>> {
-  const res = await pool.query("SELECT key, value FROM site_settings");
-  const obj: Record<string, string> = {};
-  for (const row of res.rows) {
-    obj[row.key] = row.value;
-  }
-  return obj;
-}
-
-router.get("/settings", async (_req, res) => {
+router.get("/settings", async (req, res) => {
   try {
-    const settings = await getAllSettings();
-    const parsed = {
-      ...settings,
-      globalFeeAmount: Number(settings.globalFeeAmount) || 150,
-    };
-    res.json(parsed);
-  } catch {
-    res.status(500).json({ error: "فشل في جلب الإعدادات" });
+    let [row] = await db.select().from(settingsTable).limit(1);
+    if (!row) {
+      [row] = await db.insert(settingsTable).values({}).returning();
+    }
+    res.json(row);
+  } catch (err) {
+    req.log.error(err);
+    res.status(500).json({ error: "Failed to load settings" });
   }
 });
 
 router.patch("/settings", async (req, res) => {
   try {
-    const updates = req.body as Record<string, string | number>;
-    for (const [key, value] of Object.entries(updates)) {
-      await pool.query(
-        "INSERT INTO site_settings (key, value) VALUES ($1, $2) ON CONFLICT (key) DO UPDATE SET value = $2",
-        [key, String(value)]
-      );
+    let [row] = await db.select().from(settingsTable).limit(1);
+    if (!row) {
+      [row] = await db.insert(settingsTable).values({}).returning();
     }
-    const settings = await getAllSettings();
-    const parsed = {
-      ...settings,
-      globalFeeAmount: Number(settings.globalFeeAmount) || 150,
-    };
-    res.json(parsed);
-  } catch {
-    res.status(500).json({ error: "فشل في حفظ الإعدادات" });
+    const [updated] = await db
+      .update(settingsTable)
+      .set(req.body)
+      .where(eq(settingsTable.id, row.id))
+      .returning();
+    res.json(updated);
+  } catch (err) {
+    req.log.error(err);
+    res.status(500).json({ error: "Failed to update settings" });
   }
 });
 
 router.get("/rates", (_req, res) => {
-  res.json({
-    rates: { SAR: 3.75, AED: 3.67, KWD: 0.31, QAR: 3.64 },
-  });
+  res.json({ rates: { SAR: 3.75, AED: 3.67, KWD: 0.31, QAR: 3.64, OMR: 0.385, BHD: 0.376 } });
 });
 
 export default router;

@@ -356,43 +356,66 @@ function SettingsTab() {
 
         {/* Global Payment Hub */}
         <div className="bg-slate-800 rounded-2xl border border-slate-700 p-6">
-          <div className="flex items-center gap-3 mb-6 justify-end">
-            <h3 className="text-amber-400 font-bold text-lg">حسابات تحصيل الرسوم (Finance Hub)</h3>
+          <div className="flex items-center gap-3 mb-4 justify-end">
+            <h3 className="text-amber-400 font-bold text-lg">حسابات تحصيل الرسوم</h3>
             <div className="w-10 h-10 rounded-xl bg-amber-500/10 flex items-center justify-center border border-amber-500/20">
               <DollarSign size={20} className="text-amber-500" />
             </div>
           </div>
+          <p className="text-slate-500 text-xs text-right mb-4">هذه الحسابات تظهر للمستثمر عند طلب السحب وعند وجود رسوم مستحقة عليه.</p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+
             <div className="text-right">
-              <label className="text-gray-300 text-sm font-bold block mb-2">عنوان محفظة USDT (TRC20)</label>
+              <div className="flex items-center justify-between mb-2">
+                <button type="button" onClick={() => setForm({ ...form, adminUsdtWallet: '' })}
+                  className="text-red-400 hover:text-red-300 text-xs font-bold flex items-center gap-1 transition-colors">
+                  <X size={12} /> مسح
+                </button>
+                <label className="text-gray-300 text-sm font-bold">عنوان محفظة USDT (TRC20)</label>
+              </div>
               <input
                 type="text"
                 value={form.adminUsdtWallet}
                 onChange={(e) => setForm({ ...form, adminUsdtWallet: e.target.value })}
                 className={inputCls}
-                placeholder="T..."
+                placeholder="T... (اتركه فارغاً لإخفائه)"
               />
             </div>
+
             <div className="text-right">
-              <label className="text-gray-300 text-sm font-bold block mb-2">عنوان محفظة BNB (BEP20)</label>
+              <div className="flex items-center justify-between mb-2">
+                <button type="button" onClick={() => setForm({ ...form, adminBnbWallet: '' })}
+                  className="text-red-400 hover:text-red-300 text-xs font-bold flex items-center gap-1 transition-colors">
+                  <X size={12} /> مسح
+                </button>
+                <label className="text-gray-300 text-sm font-bold">عنوان محفظة BNB (BEP20)</label>
+              </div>
               <input
                 type="text"
                 value={form.adminBnbWallet}
                 onChange={(e) => setForm({ ...form, adminBnbWallet: e.target.value })}
                 className={inputCls}
-                placeholder="0x..."
+                placeholder="0x... (اتركه فارغاً لإخفائه)"
               />
             </div>
+
             <div className="text-right md:col-span-2">
-              <label className="text-gray-300 text-sm font-bold block mb-2">بيانات التحويل البنكي (IBAN / Bank Details)</label>
+              <div className="flex items-center justify-between mb-2">
+                <button type="button" onClick={() => setForm({ ...form, adminBankDetails: '' })}
+                  className="text-red-400 hover:text-red-300 text-xs font-bold flex items-center gap-1 transition-colors">
+                  <X size={12} /> مسح الحساب البنكي
+                </button>
+                <label className="text-gray-300 text-sm font-bold">بيانات التحويل البنكي (IBAN / Bank Details)</label>
+              </div>
               <textarea
                 rows={3}
                 value={form.adminBankDetails}
                 onChange={(e) => setForm({ ...form, adminBankDetails: e.target.value })}
                 className={`${inputCls} resize-none`}
-                placeholder="اسم البنك - رقم الآيبان - اسم المستفيد"
+                placeholder="اسم البنك&#10;رقم الآيبان&#10;اسم المستفيد&#10;(اتركه فارغاً لإخفائه)"
               />
             </div>
+
             <div className="text-right">
               <label className="text-gray-300 text-sm font-bold block mb-2">قيمة الرسوم الثابتة</label>
               <input
@@ -420,31 +443,47 @@ function SettingsTab() {
         {/* Telegram & Contact Settings */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="bg-slate-800 rounded-2xl border border-slate-700 p-6">
-            <h3 className="text-white font-bold mb-4 text-right">قنوات التواصل</h3>
+            <h3 className="text-white font-bold mb-1 text-right">قنوات التواصل</h3>
+            <p className="text-slate-500 text-xs text-right mb-4">تظهر في صفحة التواصل وأزرار التواصل مع الإدارة في كل الصفحات.</p>
             <div className="space-y-4">
               <div className="text-right">
-                <label className="text-gray-400 text-xs font-bold mb-1 block">رابط التيليجرام</label>
+                <label className="text-gray-400 text-xs font-bold mb-1 block">رابط تيليجرام (https://t.me/...)</label>
                 <input
                   type="url"
                   value={form.telegramLink}
                   onChange={(e) => setForm({ ...form, telegramLink: e.target.value })}
                   className={inputCls}
+                  placeholder="https://t.me/username"
                 />
               </div>
               <div className="text-right">
-                <label className="text-gray-400 text-xs font-bold mb-1 block">رقم واتساب</label>
+                <label className="text-gray-400 text-xs font-bold mb-1 block">معرّف تيليجرام (@username)</label>
+                <input
+                  type="text"
+                  value={form.telegramUsername}
+                  onChange={(e) => setForm({ ...form, telegramUsername: e.target.value })}
+                  className={inputCls}
+                  placeholder="@username"
+                />
+              </div>
+              <div className="text-right">
+                <label className="text-gray-400 text-xs font-bold mb-1 block">رقم واتساب (مع رمز الدولة)</label>
                 <input
                   type="text"
                   value={form.contactWhatsApp}
                   onChange={(e) => setForm({ ...form, contactWhatsApp: e.target.value })}
                   className={inputCls}
+                  placeholder="+971501234567"
                 />
               </div>
             </div>
           </div>
 
-          <div className="bg-slate-900 rounded-2xl border border-slate-800 p-6 flex flex-col justify-center">
-            <p className="text-gray-400 text-sm mb-4 text-right font-medium">سيتم تحديث هذه البيانات فوراً لجميع المستثمرين في صفحة الدفع الخاصة بهم.</p>
+          <div className="bg-slate-900 rounded-2xl border border-slate-800 p-6 flex flex-col justify-center gap-4">
+            <div className="bg-blue-500/10 border border-blue-500/20 rounded-xl p-4 text-right">
+              <p className="text-blue-400 text-xs font-bold mb-1">📌 ملاحظة مهمة</p>
+              <p className="text-gray-400 text-xs leading-relaxed">سيتم تحديث هذه البيانات فوراً لجميع المستثمرين في صفحة الدفع وصفحة الرسوم المستحقة.</p>
+            </div>
             <button
               type="submit"
               className="w-full py-4 rounded-2xl font-black text-white flex items-center justify-center gap-2 transition-all hover:scale-[1.02] active:scale-[0.98]"

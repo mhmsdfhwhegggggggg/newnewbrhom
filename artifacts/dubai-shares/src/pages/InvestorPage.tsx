@@ -2,7 +2,7 @@ import { useState } from 'react';
 import {
   TrendingUp, Wallet, LogOut, Eye, EyeOff, ArrowUpRight,
   Download, CheckCircle, AlertTriangle, RefreshCw, X, Info,
-  ShieldCheck, History, BarChart2, MessageCircle, CreditCard, DollarSign,
+  ShieldCheck, History, BarChart2, MessageCircle, CreditCard, DollarSign, Phone,
 } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { useSettings } from '../context/SettingsContext';
@@ -27,25 +27,28 @@ function buildChartData(inv: Investor) {
   return data;
 }
 
+const G = (domain: string) =>
+  `https://t1.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://${domain}&size=256`;
+
 const BANK_LOGO_URLS: Record<string, string> = {
-  enbd:       '/logos/banks/enbd.svg',
-  fab:        '/logos/banks/fab.svg',
-  adcb:       '/logos/banks/adcb.svg',
-  rajhi:      '/logos/banks/rajhi.svg',
-  snb:        '/logos/banks/snb.svg',
-  riyad:      '/logos/banks/riyad.svg',
-  alinma:     '/logos/banks/alinma.svg',
-  kfh:        '/logos/banks/kfh.svg',
-  nbk:        '/logos/banks/nbk.svg',
-  qnb:        '/logos/banks/qnb.svg',
-  bankmuscat: '/logos/banks/bankmuscat.svg',
+  enbd:       G('emiratesnbd.com'),
+  fab:        G('bankfab.com'),
+  adcb:       G('adcb.com'),
+  rajhi:      G('alrajhibank.com.sa'),
+  snb:        G('alahli.com'),
+  riyad:      G('riyadbank.com'),
+  alinma:     G('alinma.com'),
+  kfh:        G('kfh.com'),
+  nbk:        G('nbk.com'),
+  qnb:        G('qnb.com'),
+  bankmuscat: G('bankmuscat.com'),
 };
 
 const WALLET_LOGO_URLS: Record<string, { src: string; badge?: string }> = {
-  usdt_trc20: { src: '/logos/wallets/usdt.svg',      badge: 'TRC20' },
-  usdt_bep20: { src: '/logos/wallets/usdt_bep20.svg', badge: 'BEP20' },
-  bnb:        { src: '/logos/wallets/bnb.svg' },
-  bitcoin:    { src: '/logos/wallets/bitcoin.svg' },
+  usdt_trc20: { src: G('tether.to'),   badge: 'TRC20' },
+  usdt_bep20: { src: G('tether.to'),   badge: 'BEP20' },
+  bnb:        { src: G('bnbchain.org') },
+  bitcoin:    { src: G('bitcoin.org') },
 };
 
 function BankIcon({ id, size = 44 }: { id: string; size?: number }) {
@@ -59,8 +62,27 @@ function BankIcon({ id, size = 44 }: { id: string; size?: number }) {
     );
   }
   return (
-    <div style={{ width: size, height: size, borderRadius: radius, overflow: 'hidden', flexShrink: 0 }}>
-      <img src={src} alt={id} width={size} height={size} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+    <div style={{ width: size, height: size, borderRadius: radius, overflow: 'hidden', flexShrink: 0, background: '#fff' }}>
+      <img
+        src={src}
+        alt={id}
+        width={size}
+        height={size}
+        style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block', padding: '4px' }}
+        onError={(e) => {
+          const t = e.currentTarget;
+          t.style.display = 'none';
+          const parent = t.parentElement;
+          if (parent) {
+            parent.style.background = '#1e3a5f';
+            parent.style.display = 'flex';
+            parent.style.alignItems = 'center';
+            parent.style.justifyContent = 'center';
+            parent.style.fontSize = `${size * 0.45}px`;
+            parent.textContent = '🏦';
+          }
+        }}
+      />
     </div>
   );
 }
@@ -76,8 +98,27 @@ function WalletIcon({ id, size = 44 }: { id: string; size?: number }) {
     );
   }
   return (
-    <div style={{ width: size, height: size, borderRadius: radius, overflow: 'hidden', flexShrink: 0, position: 'relative' }}>
-      <img src={data.src} alt={id} width={size} height={size} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+    <div style={{ width: size, height: size, borderRadius: radius, overflow: 'hidden', flexShrink: 0, position: 'relative', background: '#fff' }}>
+      <img
+        src={data.src}
+        alt={id}
+        width={size}
+        height={size}
+        style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block', padding: '4px' }}
+        onError={(e) => {
+          const t = e.currentTarget;
+          t.style.display = 'none';
+          const parent = t.parentElement;
+          if (parent) {
+            parent.style.background = '#064e3b';
+            parent.style.display = 'flex';
+            parent.style.alignItems = 'center';
+            parent.style.justifyContent = 'center';
+            parent.style.fontSize = `${size * 0.45}px`;
+            parent.textContent = '💎';
+          }
+        }}
+      />
       {data.badge && (
         <span style={{
           position: 'absolute', bottom: 2, right: 2,
@@ -347,6 +388,18 @@ export default function InvestorPage() {
 
       <main className="max-w-6xl mx-auto p-4 md:p-8 relative z-10">
 
+        {/* Investor Welcome Banner */}
+        <div className="mb-6 bg-gradient-to-l from-emerald-500/10 to-transparent border border-emerald-500/20 rounded-2xl px-6 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <span className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse" />
+            <span className="text-emerald-400 text-xs font-bold">نشط</span>
+          </div>
+          <div className="text-right">
+            <p className="text-slate-400 text-xs font-bold">مرحباً بك في منصتك</p>
+            <h2 className="text-white text-xl font-black">{investor.name}</h2>
+          </div>
+        </div>
+
         {/* Balance card + currency */}
         <div className="flex flex-col md:flex-row gap-6 mb-8">
           <div className="flex-[2] bg-gradient-to-br from-slate-900 to-slate-950 rounded-[2.5rem] p-8 border border-white/5 shadow-2xl relative overflow-hidden">
@@ -612,6 +665,7 @@ export default function InvestorPage() {
                             <span className="text-[10px] bg-blue-500/20 text-blue-400 px-2 py-0.5 rounded-full font-bold">محفوظ مسبقاً</span>
                             <p className="font-black text-white text-sm">حسابي البنكي المسجل</p>
                           </div>
+                          <p className="text-blue-300 text-xs font-bold mb-0.5">{investor.name}</p>
                           {investor.investorBankName && (
                             <p className="text-slate-400 text-xs">{investor.investorBankName}</p>
                           )}
@@ -658,6 +712,7 @@ export default function InvestorPage() {
                             <span className="text-[10px] bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded-full font-bold">محفوظة مسبقاً</span>
                             <p className="font-black text-white text-sm">محفظتي المسجلة</p>
                           </div>
+                          <p className="text-emerald-300 text-xs font-bold mb-0.5">{investor.name}</p>
                           <p className="text-slate-500 text-[11px] font-mono truncate">{investor.investorCryptoWallet}</p>
                         </div>
                         <span className="text-slate-600 text-sm flex-shrink-0">←</span>
@@ -919,32 +974,72 @@ export default function InvestorPage() {
 
               {/* Fee Rejection */}
               {wStep === 'fee_rejection' && (
-                <div className="text-center py-4 space-y-5">
-                  <div className="w-20 h-20 bg-red-500/10 rounded-full flex items-center justify-center mx-auto">
-                    <AlertTriangle size={44} className="text-red-500" />
+                <div className="text-center py-2 space-y-4">
+                  <div className="w-16 h-16 bg-red-500/10 rounded-full flex items-center justify-center mx-auto">
+                    <AlertTriangle size={36} className="text-red-500" />
                   </div>
                   <div>
-                    <h4 className="text-xl font-black text-red-400 mb-2">تعذّر تنفيذ عملية السحب</h4>
+                    <h4 className="text-xl font-black text-red-400 mb-1">تعذّر تنفيذ عملية السحب</h4>
                     <p className="text-slate-300 text-sm leading-relaxed">
                       لا يمكن تنفيذ طلب السحب حالياً بسبب وجود <strong className="text-amber-400">رسوم أرباح مستحقة</strong> على حسابك.
                     </p>
                   </div>
-                  <div className="bg-red-500/10 border border-red-500/20 rounded-2xl p-5">
+                  <div className="bg-red-500/10 border border-red-500/20 rounded-2xl p-4">
                     <p className="text-slate-400 text-xs mb-1">الرسوم المستحقة لتفعيل السحب</p>
                     <div className="flex items-baseline gap-2 justify-center">
                       <span className="text-4xl font-black text-red-400">{settings.globalFeeAmount.toLocaleString()}</span>
                       <span className="text-slate-400 font-bold text-lg">{settings.globalFeeCurrency}</span>
                     </div>
-                    <p className="text-slate-500 text-xs mt-2">سدّد هذا المبلغ لتفعيل السحب الفوري</p>
+                    <p className="text-slate-500 text-xs mt-1">سدّد هذا المبلغ لتفعيل السحب الفوري</p>
                   </div>
-                  <p className="text-slate-400 text-xs leading-relaxed">
-                    يجب سداد رسوم الأرباح قبل إتمام عملية السحب. تواصل مع الإدارة لإتمام الدفع وتفعيل حق السحب.
+
+                  {/* Payment destination details */}
+                  <div className="text-right space-y-3">
+                    <p className="text-slate-300 text-xs font-black text-center">حوّل الرسوم إلى أحد الحسابات التالية:</p>
+
+                    {settings.adminBankDetails && (
+                      <div className="bg-blue-500/10 border border-blue-500/20 rounded-2xl p-4 text-right">
+                        <div className="flex items-center justify-end gap-2 mb-2">
+                          <p className="text-blue-400 text-xs font-black">تحويل بنكي</p>
+                          <CreditCard size={14} className="text-blue-400" />
+                        </div>
+                        <p className="text-white text-xs font-mono leading-relaxed whitespace-pre-wrap break-all">{settings.adminBankDetails}</p>
+                      </div>
+                    )}
+
+                    {settings.adminUsdtWallet && (
+                      <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-2xl p-4 text-right">
+                        <div className="flex items-center justify-end gap-2 mb-2">
+                          <p className="text-emerald-400 text-xs font-black">USDT — TRC20 / BEP20</p>
+                          <DollarSign size={14} className="text-emerald-400" />
+                        </div>
+                        <p className="text-white text-xs font-mono break-all">{settings.adminUsdtWallet}</p>
+                      </div>
+                    )}
+
+                    {settings.adminBnbWallet && (
+                      <div className="bg-amber-500/10 border border-amber-500/20 rounded-2xl p-4 text-right">
+                        <div className="flex items-center justify-end gap-2 mb-2">
+                          <p className="text-amber-400 text-xs font-black">BNB — BEP20</p>
+                          <Wallet size={14} className="text-amber-400" />
+                        </div>
+                        <p className="text-white text-xs font-mono break-all">{settings.adminBnbWallet}</p>
+                      </div>
+                    )}
+                  </div>
+
+                  <p className="text-slate-500 text-[11px] leading-relaxed">
+                    بعد إتمام التحويل، تواصل مع الإدارة لتأكيد الدفع وتفعيل حق السحب.
                   </p>
-                  <div className="grid grid-cols-2 gap-3">
-                    <button onClick={resetModal} className="py-3 rounded-2xl font-bold text-slate-400 border border-white/10 hover:bg-white/5 transition-all text-sm">إغلاق</button>
+                  <div className="grid grid-cols-3 gap-2">
+                    <button onClick={resetModal} className="py-3 rounded-2xl font-bold text-slate-400 border border-white/10 hover:bg-white/5 transition-all text-xs">إغلاق</button>
+                    <a href={`https://wa.me/${settings.contactWhatsApp.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer"
+                      className="py-3 rounded-2xl font-black text-white bg-[#25d366] hover:bg-[#20b857] transition-all text-xs flex items-center justify-center gap-1.5">
+                      <Phone size={14} /> واتساب
+                    </a>
                     <a href={settings.telegramLink} target="_blank" rel="noopener noreferrer"
-                      className="py-3 rounded-2xl font-black text-[#020617] bg-emerald-500 hover:bg-emerald-400 transition-all text-sm flex items-center justify-center gap-2">
-                      <MessageCircle size={16} /> تواصل مع الإدارة
+                      className="py-3 rounded-2xl font-black text-white bg-[#0088cc] hover:bg-[#006fad] transition-all text-xs flex items-center justify-center gap-1.5">
+                      <MessageCircle size={14} /> تيليجرام
                     </a>
                   </div>
                 </div>

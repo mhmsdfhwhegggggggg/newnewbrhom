@@ -1,147 +1,87 @@
 import { Router } from "express";
-import { pool } from "../lib/pgPool";
+import { db, investorsTable, withdrawalsTable, notificationsTable } from "@workspace/db";
+import { eq, desc } from "drizzle-orm";
 
 const router = Router();
 
-function rowToInvestor(row: Record<string, unknown>) {
-  return {
-    id: row.id,
-    name: row.name,
-    username: row.username,
-    capital: Number(row.capital),
-    currency: row.currency,
-    dailyProfit: Number(row.daily_profit),
-    profitFee: Number(row.profit_fee),
-    totalProfit: Number(row.total_profit),
-    status: row.status,
-    startDate: row.start_date instanceof Date
-      ? row.start_date.toISOString().split("T")[0]
-      : String(row.start_date),
-    country: row.country,
-    phone: row.phone,
-    package: row.package,
-    feePaid: row.fee_paid,
-    withdrawalStatus: row.withdrawal_status,
-    investorBankName: row.investor_bank_name,
-    investorIBAN: row.investor_iban,
-    investorCryptoWallet: row.investor_crypto_wallet,
-  };
-}
-
-router.get("/investors", async (_req, res) => {
+router.get("/investors", async (req, res) => {
   try {
-    const result = await pool.query("SELECT * FROM investors ORDER BY id");
-    res.json(result.rows.map(rowToInvestor));
-  } catch {
-    res.status(500).json({ error: "فشل في جلب المستثمرين" });
-  }
-});
-
-router.post("/investors", async (req, res) => {
-  try {
-    const d = req.body;
-    const result = await pool.query(
-      `INSERT INTO investors
-        (name, username, password, capital, currency, daily_profit, profit_fee, total_profit,
-         status, start_date, country, phone, package, fee_paid, withdrawal_status,
-         investor_bank_name, investor_iban, investor_crypto_wallet)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18)
-       RETURNING *`,
-      [
-        d.name, d.username, d.password, d.capital, d.currency,
-        d.dailyProfit, d.profitFee, d.totalProfit,
-        d.status, d.startDate, d.country, d.phone, d.package,
-        d.feePaid, d.withdrawalStatus,
-        d.investorBankName || "", d.investorIBAN || "", d.investorCryptoWallet || "",
-      ]
-    );
-    res.status(201).json(rowToInvestor(result.rows[0]));
-  } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : "";
-    if (msg.includes("unique") || msg.includes("duplicate")) {
-      res.status(409).json({ error: "اسم المستخدم مستخدم بالفعل" });
-    } else {
-      res.status(500).json({ error: "فشل في إضافة المستثمر" });
-    }
-  }
-});
-
-router.patch("/investors/:id", async (req, res) => {
-  try {
-    const id = Number(req.params.id);
-    const d = req.body;
-    const result = await pool.query(
-      `UPDATE investors SET
-        name = COALESCE($1, name),
-        username = COALESCE($2, username),
-        password = COALESCE($3, password),
-        capital = COALESCE($4, capital),
-        currency = COALESCE($5, currency),
-        daily_profit = COALESCE($6, daily_profit),
-        profit_fee = COALESCE($7, profit_fee),
-        total_profit = COALESCE($8, total_profit),
-        status = COALESCE($9, status),
-        start_date = COALESCE($10, start_date),
-        country = COALESCE($11, country),
-        phone = COALESCE($12, phone),
-        package = COALESCE($13, package),
-        fee_paid = COALESCE($14, fee_paid),
-        withdrawal_status = COALESCE($15, withdrawal_status),
-        investor_bank_name = COALESCE($16, investor_bank_name),
-        investor_iban = COALESCE($17, investor_iban),
-        investor_crypto_wallet = COALESCE($18, investor_crypto_wallet)
-       WHERE id = $19
-       RETURNING *`,
-      [
-        d.name ?? null, d.username ?? null, d.password ?? null,
-        d.capital ?? null, d.currency ?? null,
-        d.dailyProfit ?? null, d.profitFee ?? null, d.totalProfit ?? null,
-        d.status ?? null, d.startDate ?? null, d.country ?? null,
-        d.phone ?? null, d.package ?? null,
-        d.feePaid ?? null, d.withdrawalStatus ?? null,
-        d.investorBankName ?? null, d.investorIBAN ?? null, d.investorCryptoWallet ?? null,
-        id,
-      ]
-    );
-    if (result.rows.length === 0) {
-      res.status(404).json({ error: "المستثمر غير موجود" });
-      return;
-    }
-    res.json(rowToInvestor(result.rows[0]));
-  } catch {
-    res.status(500).json({ error: "فشل في تحديث المستثمر" });
-  }
-});
-
-router.delete("/investors/:id", async (req, res) => {
-  try {
-    const id = Number(req.params.id);
-    const result = await pool.query("DELETE FROM investors WHERE id = $1 RETURNING id", [id]);
-    if (result.rows.length === 0) {
-      res.status(404).json({ error: "المستثمر غير موجود" });
-      return;
-    }
-    res.json({ success: true });
-  } catch {
-    res.status(500).json({ error: "فشل في حذف المستثمر" });
+    const rows = await db.select().from(investorsTable).orderBy(desc(investorsTable.id));
+    res.json(rows.map(r => ({ ...r, password: undefined })));
+  } catch (err) {
+    req.log.error(err);
+    res.status(500).json({ error: "Failed to load investors" });
   }
 });
 
 router.post("/investors/login", async (req, res) => {
   try {
-    const { username, password } = req.body as { username: string; password: string };
-    const result = await pool.query(
-      "SELECT * FROM investors WHERE username = $1 AND password = $2",
-      [username, password]
-    );
-    if (result.rows.length === 0) {
-      res.status(401).json({ error: "اسم المستخدم أو كلمة المرور غير صحيحة" });
-      return;
+    const { username, password } = req.body;
+    const [investor] = await db
+      .select()
+      .from(investorsTable)
+      .where(eq(investorsTable.username, username))
+      .limit(1);
+    if (!investor || investor.password !== password) {
+      return res.status(401).json({ error: "بيانات الدخول غير صحيحة" });
     }
-    const investor = rowToInvestor(result.rows[0]);
-    res.json(investor);
-  } catch {
-    res.status(500).json({ error: "فشل في تسجيل الدخول" });
+    const { password: _pw, ...safe } = investor;
+    res.json(safe);
+  } catch (err) {
+    req.log.error(err);
+    res.status(500).json({ error: "Login failed" });
+  }
+});
+
+router.post("/investors", async (req, res) => {
+  try {
+    const [row] = await db.insert(investorsTable).values(req.body).returning();
+    const { password: _pw, ...safe } = row;
+    res.status(201).json(safe);
+  } catch (err) {
+    req.log.error(err);
+    res.status(500).json({ error: "Failed to create investor" });
+  }
+});
+
+router.patch("/investors/:id", async (req, res) => {
+  try {
+    const [row] = await db
+      .update(investorsTable)
+      .set(req.body)
+      .where(eq(investorsTable.id, Number(req.params.id)))
+      .returning();
+    const { password: _pw, ...safe } = row;
+    res.json(safe);
+  } catch (err) {
+    req.log.error(err);
+    res.status(500).json({ error: "Failed to update investor" });
+  }
+});
+
+router.delete("/investors/:id", async (req, res) => {
+  try {
+    await db.delete(investorsTable).where(eq(investorsTable.id, Number(req.params.id)));
+    res.json({ success: true });
+  } catch (err) {
+    req.log.error(err);
+    res.status(500).json({ error: "Failed to delete investor" });
+  }
+});
+
+router.post("/withdraw", async (req, res) => {
+  try {
+    const [row] = await db.insert(withdrawalsTable).values(req.body).returning();
+    await db.insert(notificationsTable).values({
+      type: "withdrawal",
+      title: "طلب سحب جديد 💸",
+      content: `طلب سحب: ${req.body.amount} ${req.body.currency} عبر ${req.body.method}`,
+      read: false,
+    });
+    res.status(201).json(row);
+  } catch (err) {
+    req.log.error(err);
+    res.status(500).json({ error: "Failed to process withdrawal" });
   }
 });
 
